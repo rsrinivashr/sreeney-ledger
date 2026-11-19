@@ -265,6 +265,13 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 .toast button{background:none;border:0;color:#7fb0ff;font-weight:800}
 
 
+.ask{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px;margin:0 0 12px}
+.askin{display:flex;gap:6px}.askin input{flex:1;min-width:0;font-size:15px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.askb{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;min-width:42px;font-size:17px;cursor:pointer}.askb.sm{min-width:0;padding:1px 6px;font-size:13px}
+.askb.rec{background:#1e3a8a;color:#fff;border-color:#1e3a8a;animation:askp 1s infinite}@keyframes askp{50%{opacity:.6}}
+.asklang{display:flex;gap:6px;align-items:center;margin:8px 0 2px;font-size:12px}.asklang button{border:1px solid var(--border);background:none;color:var(--muted);border-radius:20px;padding:2px 10px;font-size:12px;cursor:pointer}.asklang button.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}#askSt{color:var(--muted)}
+#askA{margin-top:6px}.asay{font-weight:600;margin:6px 0;color:var(--text)}.arow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border);font-size:14px}.arow b{white-space:nowrap}
+.aitem{padding:6px 0;border-top:1px solid var(--border)}.an{font-size:14px;color:var(--text)}.am{font-size:12.5px;color:var(--muted)}.anote{font-size:12.5px;color:var(--muted);padding-top:6px;line-height:1.5}
 /* ===== clean redesign (Nov 2026): one colour, plain cards ===== */
 :root{--accent:#1e3a8a;--accent2:#1e3a8a;--acsoft:rgba(30,58,138,.07);--bg:#f4f5f8;--shadow:0 1px 2px rgba(15,23,42,.05)}
 .ribbon{background:#1e3a8a;box-shadow:none;border-radius:16px}
@@ -757,6 +764,9 @@ function runFixes20(){
 function runFixes21(){S.fixes=S.fixes||{};if(S.fixes.f21)return false;
   S.items.forEach(i=>{if(/· SmartEMI (24m|12m)$/.test(i.name||'')&&i.inBillFrom==='2026-12'&&!i.conv)i.conv=/Paytm/.test(i.name)?'2026-11-06':'2026-11-07';if(/· EMI 1\.5L \(18m\)$/.test(i.name||'')&&!i.conv)i.conv='2026-11-07'});
   S.fixes.f21=true;return true}
+function runFixes24(){S.fixes=S.fixes||{};if(S.fixes.f24)return false;const ls=(S.secs.find(x=>x.type==='loan')||{}).k||'loans';const c=S.cards.find(c=>c.last4==='3777')||S.cards.find(c=>/tata\s*neu/i.test(c.name)),name='HDFC Tata Neu ••3777 · SmartEMI 24m';
+  if(c&&!S.items.some(i=>i.name===name)){const from='2026-12';S.items.push({id:uid(),sec:ls,name,amt:7087,left:24,roi:21.72,loanAmt:136983,principalLeft:136983,plAsOf:from+'-01',asOf:from,start:from,inBillFrom:from,freq:'monthly',day:c.due||1,inBill:true,emiCard:c.id,mode:'card:'+c.id,closing:addM(from,23),conv:'2026-11-18',ok:true,note:'Converted 18 Nov 2026 · total payable ₹1,70,099 · first EMI in Dec bill'});logA('App','New card EMI added',name)}
+  S.fixes.f24=true;return true}
 function runFixes23(){S.fixes=S.fixes||{};if(S.fixes.f23)return false;const a=S.items.find(i=>/anwar.*alla/i.test(i.name||''));if(a&&!(+a.amt)){a.amt=30000;a.note=(a.note?a.note+' · ':'')+'Comes every month, date not fixed (sometimes more)'}S.mfix=S.mfix||{power:2000,gas:750};S.fixes.f23=true;return true}
 function runFixes22(){S.fixes=S.fixes||{};if(S.fixes.f22)return false;S.items.forEach(i=>{if(/kapil|chit|baleno/i.test(i.name||'')&&tOf(i)==='loan')i.noDebt=true});S.fixes.f22=true;return true}
 function runFixes2(){
@@ -784,7 +794,7 @@ function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(!/\s/.test(d)&&/^[a-z]{1,4}$/.test(d))return true;
   return false}
 const cleanMerchant=m=>String(m||'').replace(/^(upi|pos|ecom|php\*?|rel\*)\s*/i,'').replace(/\s{2,}/g,' ').trim();
-let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
+let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){saveLocal();if(DB){clearTimeout(syncT);setSync('busy','Syncing');syncT=setTimeout(push,700)}}
 
@@ -808,7 +818,7 @@ async function push(){
 function applyRemote(m){
   const rest=JSON.parse(m.v2main),spends=[];
   Object.keys(m).filter(k=>k.startsWith('v2sp-')).forEach(k=>spends.push(...JSON.parse(m[k])));
-  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23){logA('App','One-time data corrections applied');save()}else saveLocal();
+  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24){logA('App','One-time data corrections applied');save()}else saveLocal();
   if(!$('#lock').classList.contains('hide')){if(pinStage==='enter'){pinBuf='';pinUI()}}else render();
 }
 /* ---------- Firebase (Google sign-in + Firestore) ---------- */
@@ -1530,7 +1540,96 @@ function sumSnapshot(){
    <div class="hint">Refreshes by itself every month. Education fees are not in the monthly total. Card swipes are extra.</div>`;
   return fold('sMoney','Money snapshot',`Owe ${rs(pv)} · ${mName(cur)} needs ${rs(need)}`,body,'',false);
 }
-function vSummary(){return sumMonth()+sumLoans()+sumCards()+sumHistory()+sumSnapshot()}
+/* ---------- Ask (offline Q&A, typed or voice) ---------- */
+let ASKQ='',ASKA='',ASKLANG=(()=>{try{return localStorage.getItem('sl_asklang')||'en-IN'}catch(e){return'en-IN'}})(),ASKREC=null;
+const TE_MAP=[[/ఈ\s*రోజు|ఇవాళ|ఈరోజు/g,' today '],[/నిన్న/g,' yesterday '],[/ఈ\s*వారం/g,' this week '],[/ఈ\s*నెల/g,' this month '],[/గత\s*నెల|పోయిన\s*నెల|ముందు\s*నెల/g,' last month '],
+ [/ఖర్చు(లు)?|ఖర్చైంది|ఖర్చు\s*చేశా(ను)?/g,' spent '],[/పెట్రోల్|డీజిల్|ఇంధనం|ఫ్యూయల్/g,' fuel '],[/కిరాణా|సరుకులు|కూరగాయలు|గ్రాసరీ(స్)?/g,' groceries '],[/భోజనం|ఆహారం|హోటల్|ఫుడ్/g,' food '],
+ [/మందులు|ఆసుపత్రి|మెడికల్/g,' medical '],[/షాపింగ్/g,' shopping '],[/కార్డు|కార్డ్/g,' card '],[/చివరి|ఆఖరి|లాస్ట్/g,' last '],[/ఎంత/g,' how much '],[/ఎన్ని/g,' how many '],
+ [/కంటే\s*ఎక్కువ|పైన|పై\s*బడి|మించి/g,' above '],[/కంటే\s*తక్కువ|లోపు|కింద/g,' below '],[/లోన్|రుణం|అప్పు/g,' loan '],[/ఈఎంఐ|ఇఎంఐ/g,' emi '],[/బిల్లు|బిల్/g,' bill '],
+ [/బాకీ|చెల్లించాలి|కట్టాలి|కట్టవలసిన/g,' due '],[/ఆదాయం|జీతం|వచ్చింది|వచ్చిన/g,' income '],[/లక్ష(లు)?/g,' lakh '],[/వేలు|వెయ్యి|వేల/g,' thousand '],[/మొత్తం/g,' total '],[/ఎప్పుడు/g,' when '],[/ముగుస్తుంది|అయిపోతుంది/g,' end ']];
+function askNorm(q){let s=' '+String(q||'').toLowerCase()+' ';TE_MAP.forEach(([r,v])=>s=s.replace(r,v));return s.replace(/[?,!।]/g,' ').replace(/\s+/g,' ')}
+function askNum(s,rx){const m=s.match(rx);if(!m)return null;let n=parseFloat(m[1].replace(/,/g,''));const u=(m[2]||'').trim();if(/^(k|thousand)/.test(u))n*=1000;else if(/^(l|lakh|lac)/.test(u))n*=100000;return n}
+function askPeriod(s){const t=today(),cur=ymOf(t);
+  if(/\btoday\b/.test(s))return{from:t,to:t,lbl:'today'};
+  if(/\byesterday\b/.test(s)){const d=new Date(Date.now()-864e5),y=`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;return{from:y,to:y,lbl:'yesterday'}}
+  if(/\bthis week\b/.test(s)){const d=new Date(Date.now()-6*864e5);return{from:`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,to:t,lbl:'last 7 days'}}
+  if(/\blast month\b|\bprevious month\b/.test(s)){const p=addM(cur,-1);return{from:p+'-01',to:p+'-31',lbl:mName(p)}}
+  if(/\bthis year\b/.test(s))return{from:t.slice(0,4)+'-01-01',to:t,lbl:'this year'};
+  const mi=MN.findIndex(m=>new RegExp('\\b'+m.toLowerCase()+'[a-z]*\\b').test(s));
+  if(mi>=0){let ym=t.slice(0,4)+'-'+pad2(mi+1);if(ym>cur)ym=addM(ym,-12);const y=s.match(/\b(20\d\d)\b/);if(y)ym=y[1]+'-'+pad2(mi+1);return{from:ym+'-01',to:ym+'-31',lbl:mName(ym)}}
+  if(/\bthis month\b/.test(s))return{from:cur+'-01',to:cur+'-31',lbl:mName(cur)};
+  return null}
+function askCards(s){return S.cards.filter(c=>{if(c.last4&&s.includes(c.last4))return true;const w=String(c.name).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&!/^(card|rupay|bank|plus|credit)$/.test(x));return w.length&&w.some(x=>new RegExp('\\b'+x+'\\b').test(s))})}
+function askCat(s){const syn={petrol:'fuel',diesel:'fuel',grocery:'groceries',vegetables:'groceries',restaurant:'food',hotel:'food',medicine:'medical',hospital:'medical'};
+  let t=s;Object.entries(syn).forEach(([a,b])=>t=t.replace(new RegExp('\\b'+a+'\\b','g'),b));return S.cats.find(c=>new RegExp('\\b'+String(c).toLowerCase().replace(/[^a-z0-9 ]/g,'.?')+'\\b').test(t))}
+function askRow(a,b){return `<div class="arow"><span>${a}</span><b>${b}</b></div>`}
+function askAnswer(q){
+  const s=askNorm(q);if(!s.trim())return'';
+  const P=askPeriod(s),cards=askCards(s),cat=askCat(s),cur=ymOf(today());
+  const above=askNum(s,/(?:above|over|more than|greater than|>)\s*₹?\s*([\d,.]+)\s*(k\b|thousand|lakh|lac|l\b)?/),below=askNum(s,/(?:below|under|less than|<)\s*₹?\s*([\d,.]+)\s*(k\b|thousand|lakh|lac|l\b)?/);
+  // loans / EMIs
+  if(/\b(loans?|emis?)\b/.test(s)&&!/\bspent\b/.test(s)){
+    const L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&+i.amt&&loanCalc(i,cur).n>0);
+    const words=s.split(' ').filter(w=>w.length>2&&!/^(loan|loans|emi|emis|all|when|end|ends|does|the|how|much|many|left|what|is|my|on|card|close|total|all|this|month)$/.test(w));
+    let hit=L.filter(i=>words.some(w=>String(i.name).toLowerCase().includes(w)));
+    if(cards.length){const ch=L.filter(i=>cards.some(c=>i.emiCard===c.id||String(i.mode)==='card:'+c.id));if(ch.length)hit=ch}
+    if(!hit.length){const tot=L.reduce((a,i)=>a+emiInM(i,cur),0),pv=L.filter(i=>!i.noDebt).reduce((a,i)=>a+loanCalc(i,cur).pv,0);
+      return {say:`${L.length} active loans and card EMIs. EMIs this month ${rs(tot)}.`,html:askRow('Active loans + card EMIs',L.length)+askRow('EMIs in '+mName(cur),rs(tot))+askRow('Principal left',rs(pv))}}
+    const tot=hit.reduce((a,i)=>a+(+i.amt),0);
+    return {say:hit.length===1?`${hit[0].name}: EMI ${rs(hit[0].amt)}, ends ${mName(loanEnd(hit[0])||cur)}.`:`${hit.length} matches, EMIs ${rs(tot)} a month.`,
+      html:hit.slice(0,12).map(i=>{const c=loanCalc(i,cur),e=loanEnd(i);return `<div class="aitem"><div class="an">${esc(i.name)}</div><div class="am">EMI ${rs(i.amt)} · ${c.n} left${e?' · ends '+mName(e):''}${c.pv?' · principal ≈ '+rs(c.pv):''}${i.roi?' · '+i.roi+'%':''}</div></div>`}).join('')+(hit.length>1?askRow('Total EMI',rs(tot)):'')}}
+  // dues
+  if(/\b(due|next|pay|bill|bills|pending|to pay)\b/.test(s)&&!/\bspent\b/.test(s)&&!cat){
+    let E=entries(cur).concat(entries(addM(cur,1))).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer&&x.st!=='paid');
+    if(cards.length)E=E.filter(x=>cards.some(c=>x.it.cardId===c.id));
+    if(P)E=E.filter(x=>x.date>=P.from&&x.date<=P.to);
+    const list=E.slice(0,10),tot=E.reduce((a,x)=>a+amtE(x),0);
+    if(!list.length)return {say:'Nothing pending.',html:askRow('Pending','Nothing to pay')};
+    return {say:`Next: ${list[0].it.name}, ${rs(amtE(list[0]))} on ${dLabel(list[0].date)}.`,html:list.map(x=>`<div class="aitem"><div class="an">${esc(x.it.name)}</div><div class="am">${dLabel(x.date)} · ${amtE(x)?rs(amtE(x)):'amount not in yet'}</div></div>`).join('')+askRow(`Pending (${E.length})`,rs(tot))}}
+  // income
+  if(/\bincome\b|\bcame in\b|\breceived\b/.test(s)){const ym=P?ymOf(P.from):cur,t=totals(ym);const inc=entries(ym).filter(x=>isIn(x.it)&&!x.it.hold);
+    return {say:`Came in ${mName(ym)}: ${rs(t.inGot)}.`,html:inc.map(x=>askRow(esc(x.it.name)+(x.st==='paid'?' ✓':''),rs(x.amt||lastAmt(x.it,x.ym)))).join('')+askRow('Came in so far',rs(t.inGot))}}
+  // card owed / available
+  if(cards.length&&/\b(owed|owe|available|limit|outstanding)\b/.test(s)){const U=usageUnits(cur).filter(u=>u.cards.some(c=>cards.includes(c)));
+    return {say:U.map(u=>`${u.name}: owed ${rs(u.used)}`+(u.limit?`, available ${rs(Math.max(u.limit-u.used,0))}`:'')).join('. '),html:U.map(u=>askRow(esc(u.name),`owed ${rs(u.used)}`+(u.limit?` · available ${rs(Math.max(u.limit-u.used,0))}`:''))).join('')+'<div class="anote">App estimate — the bank app is final.</div>'}}
+  // spends (default)
+  if(!P&&!cat&&!cards.length&&above==null&&below==null&&!/\b(spend|spends|spent|swipe|swipes|expense|expenses|total|last|latest|recent)\b/.test(s))return {say:'',html:'<div class="anote"><b>Didn\'t get that.</b></div>'+ASK_HELP};
+  let sp=S.spends.slice();const last=/\b(last|latest|recent)\b/.test(s.replace(/\blast month\b/g,''));
+  const per=P||(last?null:{from:cur+'-01',to:cur+'-31',lbl:mName(cur)});
+  if(per)sp=sp.filter(x=>x.date>=per.from&&x.date<=per.to);
+  if(cat)sp=sp.filter(x=>String(x.cat).toLowerCase()===String(cat).toLowerCase());
+  if(cards.length)sp=sp.filter(x=>cards.some(c=>x.mode==='card:'+c.id));
+  if(/\b(swipe|swipes|card spends?)\b/.test(s)&&!cards.length)sp=sp.filter(x=>String(x.mode).startsWith('card:'));
+  if(above!=null)sp=sp.filter(x=>+x.amount>above);if(below!=null)sp=sp.filter(x=>+x.amount<below);
+  sp.sort((a,b)=>b.date.localeCompare(a.date));
+  const what=[(cat?cat+' ':'')+(/swipe/.test(s)?'swipes':'spends'),cards.length?(cards.length>2?'on '+cards.length+' cards':'on '+cards.map(c=>c.name).join('/')):'',above!=null?'above '+rs(above):'',below!=null?'below '+rs(below):''].filter(Boolean).join(' ');
+  if(!sp.length)return {say:`No ${what} ${per?per.lbl:''}.`,html:askRow(esc(what)+(per?' · '+per.lbl:''),'none found')};
+  const li=x=>`<div class="aitem"><div class="an">${esc(x.desc||x.cat)}</div><div class="am">${dLabel(x.date)} · ${esc(modeName(x.mode)||'cash')} · ${esc(x.cat||'')} · <b>${rs(x.amount)}</b></div></div>`;
+  if(last){const x=sp[0];return {say:`Last ${cat||'spend'}: ${rs(x.amount)} on ${dLabel(x.date)}, ${modeName(x.mode)||'cash'}.`,html:li(x)+(sp[1]?'<div class="anote">Before that: '+dLabel(sp[1].date)+' · '+rs(sp[1].amount)+'</div>':'')}}
+  const tot=sp.reduce((a,x)=>a+ +x.amount,0);
+  return {say:`${sp.length} ${what} ${per?per.lbl:''}, total ${rs(tot)}.`,html:askRow(esc(what)+(per?' · '+per.lbl:''),`${sp.length} · ${rs(tot)}`)+sp.slice(0,10).map(li).join('')+(sp.length>10?`<div class="anote">+${sp.length-10} more</div>`:'')}}
+const ASK_HELP=`<div class="anote">Try: <i>swipes above 10000 this month</i> · <i>last fuel spend</i> · <i>groceries in Oct</i> · <i>HDFC spends</i> · <i>next due</i> · <i>KIA loan</i> · <i>ICICI available</i> · <i>income this month</i> · తెలుగు: <i>ఈ నెల పెట్రోల్ ఖర్చు ఎంత</i></div>`;
+function askBox(){return `<div class="ask card0"><div class="askin"><input id="askQ" placeholder="🔍 Ask: last fuel spend, swipes above 10000…" value="${esc(ASKQ)}" onkeydown="if(event.key==='Enter'){ASKQ=this.value;askRun()}" oninput="ASKQ=this.value">
+  <button class="askb${ASKREC?' rec':''}" id="askMic" onclick="askVoice()" title="Speak">🎤</button><button class="askb" onclick="askClear()" title="Clear">✕</button></div>
+  <div class="asklang"><button class="${ASKLANG==='en-IN'?'on':''}" onclick="askLang('en-IN')">English</button><button class="${ASKLANG==='te-IN'?'on':''}" onclick="askLang('te-IN')">తెలుగు</button><span id="askSt"></span></div>
+  <div id="askA">${ASKA||ASK_HELP}</div></div>`}
+function askRun(){const q=(document.getElementById('askQ')||{}).value??ASKQ;ASKQ=q;let r;try{r=askAnswer(q)}catch(e){r={say:'',html:'<div class="anote">Could not answer that. Try different words.</div>'}}
+  ASKA=r?`<div class="asay">${esc(r.say)}${r.say&&'speechSynthesis' in window?' <button class="askb sm" onclick="askSpeak()" title="Read aloud">🔊</button>':''}</div>${r.html}`:'';window._askSay=r&&r.say;
+  const a=document.getElementById('askA');if(a)a.innerHTML=ASKA||ASK_HELP}
+function askSpeak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(window._askSay||'');u.lang='en-IN';speechSynthesis.speak(u)}catch(e){}}
+function askClear(){ASKQ='';ASKA='';window._askSay='';try{ASKREC&&ASKREC.abort()}catch(e){}ASKREC=null;try{speechSynthesis.cancel()}catch(e){}
+  const i=document.getElementById('askQ');if(i){i.value='';i.focus()}const a=document.getElementById('askA');if(a)a.innerHTML=ASK_HELP;const m=document.getElementById('askMic');if(m)m.classList.remove('rec');const st=document.getElementById('askSt');if(st)st.textContent=''}
+function askLang(l){ASKLANG=l;try{localStorage.setItem('sl_asklang',l)}catch(e){}document.querySelectorAll('.asklang button').forEach(b=>b.classList.toggle('on',(b.textContent==='English')===(l==='en-IN')))}
+function askVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,st=document.getElementById('askSt'),m=document.getElementById('askMic');
+  if(!SR){if(st)st.textContent='Voice not supported in this browser — use Chrome';return}
+  if(ASKREC){try{ASKREC.stop()}catch(e){}return}
+  const r=new SR();r.lang=ASKLANG;r.interimResults=true;r.maxAlternatives=1;ASKREC=r;if(m)m.classList.add('rec');if(st)st.textContent=ASKLANG==='te-IN'?'వింటున్నాను…':'Listening…';
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;const i=document.getElementById('askQ');if(i)i.value=t;ASKQ=t;if(e.results[e.results.length-1].isFinal)askRun()};
+  r.onerror=e=>{if(st)st.textContent=e.error==='not-allowed'?'Allow microphone for this site':'Did not catch that — try again'};
+  r.onend=()=>{ASKREC=null;const mm=document.getElementById('askMic');if(mm)mm.classList.remove('rec');const s2=document.getElementById('askSt');if(s2&&/Listening|వింటున్నాను/.test(s2.textContent))s2.textContent=''};
+  try{r.start()}catch(e){ASKREC=null;if(m)m.classList.remove('rec')}}
+
+function vSummary(){return askBox()+sumMonth()+sumLoans()+sumCards()+sumHistory()+sumSnapshot()}
 function shareReport(){
   const a=monthNums(YM),pm=addM(YM,-1),b=pm>=START?monthNums(pm):null,t=totals(YM);
   const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');
