@@ -777,6 +777,13 @@ function runFixes20(){
 function runFixes21(){S.fixes=S.fixes||{};if(S.fixes.f21)return false;
   S.items.forEach(i=>{if(/· SmartEMI (24m|12m)$/.test(i.name||'')&&i.inBillFrom==='2026-12'&&!i.conv)i.conv=/Paytm/.test(i.name)?'2026-11-06':'2026-11-07';if(/· EMI 1\.5L \(18m\)$/.test(i.name||'')&&!i.conv)i.conv='2026-11-07'});
   S.fixes.f21=true;return true}
+function runFixes26(){S.fixes=S.fixes||{};if(S.fixes.f26)return false;
+  const cr=S.items.find(i=>i.name==='CRED-Paid2CCs');if(cr){cr.roi=15.49;cr.ok=true;cr.note='Rate 15.49% from loan overview (₹7,40,000 + insurance ₹13,098 + fee ₹6,999) · EMI as auto-debited';}
+  const B={'0479':61917,'2375':70366,'4114':166783,'3777':21157};
+  S.cards.forEach(c=>{if(!(c.last4 in B))return;const bi=S.items.find(i=>i.cardId===c.id);if(!bi)return;const e=entry(bi,'2026-12'),r=S.rec[e.key]||{};if(r.paid)return;S.rec[e.key]={...r,amt:B[c.last4],src:'HDFC MyCards 8 Dec 2026'};if(bi.hold&&!bi.amt)bi.hold=false});
+  const rg=S.cards.find(c=>c.last4==='0479');if(rg&&+rg.limit<1330000)rg.limit=1330000;
+  S.bankAvail=S.bankAvail||{};S.bankAvail.HDFC={avail:19039,asOf:'2026-12-08'};
+  logA('App','HDFC Dec bills + available limit updated from MyCards','CRED-Paid2CCs rate confirmed');S.fixes.f26=true;return true}
 function runFixes25(){S.fixes=S.fixes||{};if(S.fixes.f25)return false;const ls=(S.secs.find(x=>x.type==='loan')||{}).k||'loans';const c=S.cards.find(c=>c.last4==='3777')||S.cards.find(c=>/tata\s*neu/i.test(c.name)),name='HDFC Tata Neu ••3777 · Insta Loan 1.5L';
   if(c&&!S.items.some(i=>i.name===name)){const from='2026-12';S.items.push({id:uid(),sec:ls,name,amt:7445,left:24,roi:17.4,loanAmt:150000,principalLeft:150000,plAsOf:from+'-01',asOf:from,start:from,inBillFrom:from,freq:'monthly',day:c.due||1,inBill:true,emiCard:c.id,mode:'card:'+c.id,sanction:'2026-11-21',closing:addM(from,23),approx:true,ok:true,note:'Insta Loan on card, sanctioned 21 Nov 2026 · EMI ₹7,445 + 18% GST on the interest part (≈₹390 first month, falling each month) · processing fee ₹1,499 · total payable ₹1,80,331 · foreclosure 3% + GST'});logA('App','New loan on card added',name)}
   S.fixes.f25=true;return true}
@@ -810,7 +817,7 @@ function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(!/\s/.test(d)&&/^[a-z]{1,4}$/.test(d))return true;
   return false}
 const cleanMerchant=m=>String(m||'').replace(/^(upi|pos|ecom|php\*?|rel\*)\s*/i,'').replace(/\s{2,}/g,' ').trim();
-let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
+let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){saveLocal();if(DB){clearTimeout(syncT);setSync('busy','Syncing');syncT=setTimeout(push,700)}}
 
@@ -834,7 +841,7 @@ async function push(){
 function applyRemote(m){
   const rest=JSON.parse(m.v2main),spends=[];
   Object.keys(m).filter(k=>k.startsWith('v2sp-')).forEach(k=>spends.push(...JSON.parse(m[k])));
-  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25){logA('App','One-time data corrections applied');save()}else saveLocal();
+  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26){logA('App','One-time data corrections applied');save()}else saveLocal();
   if(!$('#lock').classList.contains('hide')){if(pinStage==='enter'){pinBuf='';pinUI()}}else render();
 }
 /* ---------- Firebase (Google sign-in + Firestore) ---------- */
@@ -993,7 +1000,8 @@ function amtE(x){if(x.it.xfer)return 0;if(x.paid||x.amt)return x.amt||0;if(tOf(x
 function lastAmt(it,ym){for(let k=1;k<=6;k++){const r=S.rec[it.id+'|'+addM(ym,-k)];if(r&&+r.amt)return +r.amt}return 0}
 function lastMode(it){return it.lastMode||it.mode||''}
 function pools(){const P={};S.cards.forEach(c=>{if(c.pool){(P[c.pool]=P[c.pool]||{name:c.pool,cards:[],limit:0}).cards.push(c);P[c.pool].limit=Math.max(P[c.pool].limit,+c.limit||0)}});return Object.values(P)}
-function usageUnits(ym){const U=pools().map(p=>({name:p.name+' pool ('+p.cards.length+' cards)',limit:p.limit,used:p.cards.reduce((a,c)=>a+cardUse(c,ym),0),cards:p.cards}));
+function bankUse(p){const b=(S.bankAvail||{})[p.name];if(!b||!b.asOf||(Date.now()-new Date(b.asOf+'T00:00'))/864e5>10)return null;const ids=p.cards.map(c=>'card:'+c.id);return Math.max(0,p.limit-(+b.avail||0)+S.spends.filter(s=>ids.includes(s.mode)&&s.date>b.asOf).reduce((a,s)=>a+(+s.amount||0),0))}
+function usageUnits(ym){const U=pools().map(p=>{const bu=bankUse(p);return {name:p.name+' pool ('+p.cards.length+' cards)',limit:p.limit,used:bu!=null?bu:p.cards.reduce((a,c)=>a+cardUse(c,ym),0),cards:p.cards,bank:bu!=null?S.bankAvail[p.name].asOf:null}});
   S.cards.filter(c=>!c.pool).forEach(c=>U.push({name:c.name+(c.last4?' ••'+c.last4:''),limit:+c.limit||0,used:cardUse(c,ym),cards:[c]}));return U.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}))}
 function lastStmt(c){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),d=Math.min(+c.stmt||1,28);let ym=ymOf(t);if(+t.slice(8)<d)ym=addM(ym,-1);return ym+'-'+String(d).padStart(2,'0')}
 function plNow(it,ym){const p=+it.principalLeft;if(!p)return 0;if(!(+it.left))return p;const n=loanLeft(it,ym);if(n==null)return p;return Math.max(0,Math.round(p*Math.min(n,+it.left)/+it.left))}
@@ -1517,7 +1525,7 @@ function sumCards(){
   if(!S.cards.length)return'';
   const U=usageUnits(YM);let owed=0,av=0;
   const rows=U.map((u,ui)=>{const c0=u.cards[0],b=S.items.find(i=>i.cardId===c0.id),wait=b&&b.hold&&!b.amt,y=wait?null:cardCycle(c0),a=u.limit?Math.max(u.limit-u.used,0):null;owed+=u.used;if(a!=null)av+=a;
-    return `<tr onclick="cardView(${ui})" style="cursor:pointer"><td>${esc(u.name)}<small>${y?'bill '+dLabel(y.st):'after first bill'}</small></td><td class="n">${rs(u.used)}</td><td class="n" style="${a!=null&&u.limit&&a/u.limit<.3?'color:var(--red)':''}">${a==null?'—':rs(a)}</td><td class="n">${y?dLabel(y.du):'—'}</td></tr>`}).join('');
+    return `<tr onclick="cardView(${ui})" style="cursor:pointer"><td>${esc(u.name)}<small>${y?'bill '+dLabel(y.st):'after first bill'}${u.bank?' · as per bank '+dLabel(u.bank):''}</small></td><td class="n">${rs(u.used)}</td><td class="n" style="${a!=null&&u.limit&&a/u.limit<.3?'color:var(--red)':''}">${a==null?'—':rs(a)}</td><td class="n">${y?dLabel(y.du):'—'}</td></tr>`}).join('');
   const body=`<div style="overflow-x:auto"><table class="tb"><thead><tr><th>Card</th><th class="n">Owed</th><th class="n">Available</th><th class="n">Pay by</th></tr></thead><tbody>${rows}</tbody></table></div><div class="hint">Owed includes new swipes and EMI blocked. Red = less than 30% available. Tap a card for its spends and EMIs.</div>`;
   return fold('sCards','Cards',`${rs(owed)} owed · ${rs(av)} available`,body,'',false);
 }
