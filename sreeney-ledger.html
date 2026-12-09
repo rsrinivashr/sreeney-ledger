@@ -777,6 +777,12 @@ function runFixes20(){
 function runFixes21(){S.fixes=S.fixes||{};if(S.fixes.f21)return false;
   S.items.forEach(i=>{if(/· SmartEMI (24m|12m)$/.test(i.name||'')&&i.inBillFrom==='2026-12'&&!i.conv)i.conv=/Paytm/.test(i.name)?'2026-11-06':'2026-11-07';if(/· EMI 1\.5L \(18m\)$/.test(i.name||'')&&!i.conv)i.conv='2026-11-07'});
   S.fixes.f21=true;return true}
+function runFixes27(){S.fixes=S.fixes||{};if(S.fixes.f27)return false;
+  const ar=S.cards.find(c=>c.last4==='4936'),io=S.cards.find(c=>c.last4==='2152');
+  const setPaid=(c,ym,amt,date)=>{const bi=c&&S.items.find(i=>i.cardId===c.id);if(!bi)return;const e=entry(bi,ym),r=S.rec[e.key]||{};if(r.paid)return;S.rec[e.key]={...r,amt,paid:true,date,mode:'Paid (confirmed 9 Dec)',src:'Axis statement'}};
+  if(ar){ar.stmt=12;if(+ar.limit<632000)ar.limit=632000;setPaid(ar,'2026-12',8548,'2026-12-02')}
+  if(io){io.due=9;const bi=S.items.find(i=>i.cardId===io.id);if(bi)bi.day=9;setPaid(io,'2026-12',36698,'2026-12-09')}
+  logA('App','Axis Airtel + Indian Oil updated from statements','Nov bills marked paid');S.fixes.f27=true;return true}
 function runFixes26(){S.fixes=S.fixes||{};if(S.fixes.f26)return false;
   const cr=S.items.find(i=>i.name==='CRED-Paid2CCs');if(cr){cr.roi=15.49;cr.ok=true;cr.note='Rate 15.49% from loan overview (₹7,40,000 + insurance ₹13,098 + fee ₹6,999) · EMI as auto-debited';}
   const B={'0479':61917,'2375':70366,'4114':166783,'3777':21157};
@@ -817,7 +823,7 @@ function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(!/\s/.test(d)&&/^[a-z]{1,4}$/.test(d))return true;
   return false}
 const cleanMerchant=m=>String(m||'').replace(/^(upi|pos|ecom|php\*?|rel\*)\s*/i,'').replace(/\s{2,}/g,' ').trim();
-let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
+let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){saveLocal();if(DB){clearTimeout(syncT);setSync('busy','Syncing');syncT=setTimeout(push,700)}}
 
@@ -841,7 +847,7 @@ async function push(){
 function applyRemote(m){
   const rest=JSON.parse(m.v2main),spends=[];
   Object.keys(m).filter(k=>k.startsWith('v2sp-')).forEach(k=>spends.push(...JSON.parse(m[k])));
-  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26){logA('App','One-time data corrections applied');save()}else saveLocal();
+  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27){logA('App','One-time data corrections applied');save()}else saveLocal();
   if(!$('#lock').classList.contains('hide')){if(pinStage==='enter'){pinBuf='';pinUI()}}else render();
 }
 /* ---------- Firebase (Google sign-in + Firestore) ---------- */
