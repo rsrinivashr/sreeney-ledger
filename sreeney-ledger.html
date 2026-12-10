@@ -281,7 +281,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 .spi{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer}.spi:last-child{border-bottom:0}.spi b{font-weight:600}.spi>b{white-space:nowrap;font-weight:700}.spi small{display:block;color:var(--muted);font-size:12px}
 .spcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.spcal>*{border:1px solid var(--border);background:var(--panel);border-radius:6px;height:48px;padding:3px;font-size:11px;color:var(--text);position:relative;text-align:left;vertical-align:top;display:block}.spcal .wd,.spcal .e{border:0;background:none;height:auto;text-align:center;color:var(--muted);font-weight:600}
 .spcal em{position:absolute;bottom:3px;right:3px;font-style:normal;font-weight:700;font-size:9.5px}.spcal .h{background:var(--acsoft);border-color:#c9d3ea}.spcal .x{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.spcal .o{opacity:.4}
-.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.calh b{font-size:16px;color:var(--text)}.calh button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:50%;width:32px;height:32px;font-size:17px;cursor:pointer}.spcal .td{outline:2px solid #1e3a8a;outline-offset:-2px}.spcal .tdl{position:absolute;top:3px;right:4px;font-size:8.5px;font-weight:700;color:#1e3a8a}.spcal .x .tdl{color:#fff}
+.calh{display:flex;align-items:center;justify-content:center;margin:0 0 6px}.mstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.mstrip::-webkit-scrollbar{display:none}.mstrip button{flex:none;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:20px;padding:5px 14px;font-size:13px;cursor:pointer}.mstrip button.cur{border-color:#1e3a8a;font-weight:700}.mstrip button.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.calf{font-size:13px;color:var(--muted);margin-top:8px}.calf b{color:var(--text)}.calh b{font-size:16px;color:var(--text)}.calh button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:50%;width:32px;height:32px;font-size:17px;cursor:pointer}.spcal .td{outline:2px solid #1e3a8a;outline-offset:-2px}.spcal .tdl{position:absolute;top:3px;right:4px;font-size:8.5px;font-weight:700;color:#1e3a8a}.spcal .x .tdl{color:#fff}
 .spe{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}.spe:last-of-type{border-bottom:0}.spe .spi{border:0;flex:1}.spx{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer;white-space:nowrap}.spx.dup{color:#1e3a8a;border-color:#1e3a8a;font-weight:600}.dupt{font-style:normal;font-size:11px;font-weight:600;color:#1e3a8a;background:var(--acsoft);border-radius:6px;padding:1px 6px;margin-left:4px}.spadd{width:100%;margin-top:8px}
 .spcr{display:block;width:100%;border:0;background:none;text-align:left;padding:7px 0;color:var(--text);cursor:pointer}.spcr .t{display:flex;justify-content:space-between;font-size:14px}.spcr small{color:var(--muted);margin-left:6px}.spcr .bar{display:block;height:6px;background:var(--border);border-radius:4px;margin-top:5px}.spcr .bar i{display:block;height:6px;background:#1e3a8a;border-radius:4px}.spcr.on .t{font-weight:700}
 @media(max-width:759px){.btabs{grid-template-columns:repeat(4,1fr)!important}}
@@ -814,7 +814,7 @@ function runFixes2(){
   if(tn){tn.note='Active. Pay-by day is set automatically from its first bill email.';const b=S.items.find(i=>i.cardId===tn.id);if(b){b.note='Reminders start with the first bill email';b.ok=true}}
   S.fixes.f2=true;return true;
 }
-const CAT_RX=[['Groceries',/mart|kirana|supermarket|grocer|fresh|bigbasket|blinkit|zepto|instamart|dmart|avenue supermarts|ratnadeep|vegetable|milk|sampoorna|more retail|spencer|vijetha|heritage|dairy|provision|general store|fruits|organic|bbdaily|jiomart|swiggy instamart/i],
+const CAT_RX=[['SSHN',/sri sai home needs|\bsshn\b/i],['Groceries',/\bd ?mart\b|kirana|supermarket|grocer|bigbasket|blinkit|zepto|instamart|avenue supermarts|ratnadeep|vegetables?\b|more retail|spencer|vijetha|bbdaily|jiomart/i],
  ['Fuel',/petrol|fuel|hpcl|bpcl|iocl|indian oil|shell|filling|bunk|hp pay|nayara|essar|service station|\bcng\b/i],
  ['Food',/swiggy|zomato|restaurant|cafe|caf\u00e9|hotel|biryani|bakery|bakers|food|kitchen|dhaba|pizza|chai|\btea\b|bbq|barbeque|grill|bistro|mess|tiffin|idli|dosa|mandi|paradise|bawarchi|kfc|mcdonald|domino|burger|subway|starbucks|chaayos|haldiram|sweets|juice|ice ?cream|creamstone|eatery|canteen|darshini|bar\b|pub\b|brew/i],
  ['Medical',/pharma|medic|hospital|apollo|clinic|diagnos|lab|health|chemist|netmeds|1mg/i],
@@ -823,7 +823,8 @@ const CAT_RX=[['Groceries',/mart|kirana|supermarket|grocer|fresh|bigbasket|blink
  ['Bills',/bbps|utility|electric|airtel|jio|recharge|broadband|water|gas|society|maintenance/i],
  ['Entertainment',/netflix|hotstar|prime video|spotify|bookmyshow|pvr|inox|google play|youtube/i],
  ['Home',/home needs|furniture|hardware|paint|electricals/i]];
-function guessCat(merchant){const m=String(merchant||'');const hit=CAT_RX.find(([,rx])=>rx.test(m));const c=hit?hit[0]:'Other';return S.cats.includes(c)?c:(S.cats.includes('Other')?'Other':S.cats[0])}
+const catKey=m=>String(m||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,24);
+function guessCat(merchant){const m=String(merchant||''),k=catKey(m),lc=(S.catMap||{})[k];if(k&&lc&&S.cats.includes(lc))return lc;const hit=CAT_RX.find(([,rx])=>rx.test(m));const c=hit?hit[0]:'General';return S.cats.includes(c)?c:(S.cats.includes('General')?'General':S.cats.includes('Other')?'Other':S.cats[0])}
 function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(/^[\d\W_]+$/.test(d))return true;
   if(/^(paytm|paytmqr|gpay|googlepay|phonepe|bharatpe|upi|pay|q)[\w.\-@]*\d/i.test(d))return true;
@@ -981,7 +982,7 @@ function render(){
   try{localStorage.setItem('sl.folds',JSON.stringify(openSec))}catch(e){}
   $('#mLabel').textContent=mName(YM);
   const keep=document.activeElement&&document.activeElement.id;
-  $('#app').innerHTML=(YM!==ymOf(today())?`<button class="backnow" onclick="YM=ymOf(today());render()"><span>Viewing ${mName(YM)}</span><b>↩ Back to this month</b></button>`:'')+({pay:vPay,summary:vSummary,spends:vSpends,manage:vManage}[view]||vPay)();
+  $('#app').innerHTML=(YM!==ymOf(today())?`<button class="backnow" onclick="YM=ymOf(today());SPDAY=today();render()"><span>Viewing ${mName(YM)}</span><b>↩ Back to today</b></button>`:'')+({pay:vPay,summary:vSummary,spends:vSpends,manage:vManage}[view]||vPay)();
   if(keep==='q'||keep==='mq'){const e=document.getElementById(keep);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
   updateBell();
 }
@@ -1286,6 +1287,7 @@ function autoMail(){
   let n=0;
   mailPending().filter(m=>(m.kind==='paid'||m.kind==='debit')&&(m.date||'')<START+'-01'&&!mailText(m).ok).forEach(m=>{mailDone(m.id,true);n++});
   mailPending().filter(m=>m.kind==='ins'||m.kind==='cardemi'||(S.autoMail!==false&&autoKind(m.kind))).sort((a,b)=>(a.at||0)-(b.at||0)).forEach(m=>{if(mailApply(m.id,true,true))n++});
+  if(S.autoSpend!==false)MAIL.filter(m=>m.kind==='spend'&&(m.date||'')>=START+'-01'&&!S.spends.some(s=>s.src===m.id)&&!(S.delSrc||[]).includes(m.id)&&mailText(m).ok).forEach(m=>{if(S.mailDone)delete S.mailDone[m.id];if(mailApply(m.id,true,true))n++});
   if(n)save();return n;
 }
 function mailApplyAll(){const L=mailPending().filter(m=>mailText(m).ok);let n=0;L.forEach(m=>{if(mailApply(m.id,true))n++});save();render();toast(n+' updates added')}
@@ -1679,7 +1681,11 @@ const spSum=L=>L.reduce((a,s)=>a+(+s.amount||0),0);
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function spItem(s){return `<button class="spi" onclick="spendForm('${s.id}')"><span><b>${esc(s.desc||s.cat||'Spend')}</b><small>${esc([s.cat,modeName(s.mode)||'Cash / UPI'].filter(Boolean).join(' · '))}</small></span><b>${rs(s.amount)}</b></button>`}
 function spDay(d,L){const t=spSum(L),dt=new Date(d+'T00:00');return `<div class="spc"><div class="spdh"><span>${+d.slice(8)}<small>${WD[dt.getDay()]}${d===SPDAY&&SPV==='cal'?' · selected':''}</small></span><b>${rs(t)}</b></div>${L.map(spItem).join('')}</div>`}
-function spDel(id,dup){const i=S.spends.findIndex(x=>x.id===id);if(i<0)return;const [x]=S.spends.splice(i,1);save();render();toast(dup?'Duplicate removed':'Swipe deleted',()=>{S.spends.splice(i,0,x);save();render()})}
+let spT0=null;function spSwipe(e){if(spT0==null)return;const dx=e.changedTouches[0].clientX-spT0;spT0=null;if(Math.abs(dx)>60)shiftM(dx>0?-1:1)}
+function monthStrip(){const cur=ymOf(today()),from=(typeof START!=='undefined'&&START)?START:addM(cur,-6),to=addM(cur,2),L=[];for(let ym=from;ym<=to;ym=addM(ym,1))L.push(ym);if(!L.includes(YM))L.push(YM),L.sort();
+  setTimeout(()=>{const e=document.querySelector('.mstrip .on');if(e)e.scrollIntoView({inline:'center',block:'nearest'})},0);
+  return `<div class="mstrip">${L.map(ym=>`<button class="${ym===YM?'on':''}${ym===cur?' cur':''}" onclick="YM='${ym}';render()">${MN[+ym.slice(5)-1]}${ym.slice(0,4)!==cur.slice(0,4)?' '+ym.slice(2,4):''}</button>`).join('')}</div>`}
+function spDel(id,dup){const i=S.spends.findIndex(x=>x.id===id);if(i<0)return;const [x]=S.spends.splice(i,1);if(x.src){S.delSrc=S.delSrc||[];S.delSrc.push(x.src)}save();render();toast(dup?'Duplicate removed':'Swipe deleted',()=>{S.spends.splice(i,0,x);if(x.src)S.delSrc=(S.delSrc||[]).filter(v=>v!==x.src);save();render()})}
 function spDayEdit(d,L){const t=spSum(L),dt=new Date(d+'T00:00'),seen={};
   const rows=L.map(s=>{const k=s.mode+'|'+Math.round(+s.amount*100),dup=seen[k];seen[k]=1;return `<div class="spe"><button class="spi" onclick="spendForm('${s.id}')"><span><b>${esc(s.desc||s.cat||'Spend')}${dup?' <i class="dupt">possible duplicate</i>':''}</b><small>${esc([s.cat,modeName(s.mode)||'Cash / UPI'].filter(Boolean).join(' · '))}</small></span><b>${rs(s.amount)}</b></button>${dup?`<button class="spx dup" onclick="spDel('${s.id}',1)">Remove duplicate</button>`:`<button class="spx" aria-label="Delete" title="Delete" onclick="spDel('${s.id}')">🗑</button>`}</div>`}).join('');
   return `<div class="spc"><div class="spdh"><span>${+d.slice(8)}<small>${WD[dt.getDay()]} · selected</small></span><b>${rs(t)}</b></div>${rows||'<div class="hint">No swipes on this day.</div>'}<button class="btn spadd" onclick="spendForm(null,'${d}')">➕ Add swipe on ${dLabel(d)}</button></div>`}
@@ -1700,7 +1706,8 @@ function vSpends(){
     let cells=['S','M','T','W','T','F','S'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="e"></div>'.repeat(first);
     for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),v=D[k]||0,fut=k>today();cells+=`<button class="${k===SPDAY?'x':v>5000?'h':''}${fut?' o':''}${k===today()?' td':''}" ${fut?'':`onclick="spSet('d','${k}')"`}>${d}${k===today()?'<span class="tdl">Today</span>':''}${v?`<em>${Math.round(v).toLocaleString('en-IN')}</em>`:''}</button>`}
     const sel=SPDAY&&ymOf(SPDAY)===ym?L.filter(s=>s.date===SPDAY):[];
-    body=`<div class="spc"><div class="calh"><button onclick="shiftM(-1)" aria-label="Previous month">‹</button><b>${new Date(y,m-1,1).toLocaleString('en-IN',{month:'long'})} ${y}</b><button onclick="shiftM(1)" aria-label="Next month">›</button></div><div class="spcal">${cells}</div><div class="hint">Shaded = above ₹5,000 · tap a day to see its swipes · ${rs(tot)} this month</div></div>`+(SPDAY&&ymOf(SPDAY)===ym?spDayEdit(SPDAY,sel):'');
+    const last=L.length?L.reduce((a,s)=>s.date>a?s.date:a,''):'';
+    body=`<div class="spc"><div class="calh"><b>${new Date(y,m-1,1).toLocaleString('en-IN',{month:'long'})} ${y}</b></div>${monthStrip()}<div class="spcal" ontouchstart="spT0=event.touches[0].clientX" ontouchend="spSwipe(event)">${cells}</div><div class="calf">${L.length?`Total swipes this month: <b>${rs(tot)}</b> (${L.length} swipe${L.length>1?'s':''} · up to ${dLabel(last)})`:`No swipes in ${mName(ym)}`}</div></div>`+(SPDAY&&ymOf(SPDAY)===ym?spDayEdit(SPDAY,sel):'');
   }else{
     const C={};L.forEach(s=>{const k=s.cat||'Other';C[k]=(C[k]||0)+(+s.amount||0)});const rows=Object.entries(C).sort((a,b)=>b[1]-a[1]);
     const prev=spSum(spList(addM(ym,-1),SPB)),diff=tot-prev;
@@ -1800,7 +1807,7 @@ function vManage(){
    <button onclick="resetSeed()">↺ Reset<small>Back to sheet data</small></button>
    ${typeof signOut==='function'?'<button onclick="signOut()">🚪 Sign out<small>Clears this device</small></button>':''}
   </div><input type="file" id="imp" accept=".json" class="hide" onchange="importJSON(this.files[0])">
-  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 11 Dec 2026</div>`,'#0f9488',false)}`}`;
+  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 11 Dec 2026 (2)</div>`,'#0f9488',false)}`}`;
 }
 
 /* ---------- install as app ---------- */
@@ -2023,8 +2030,8 @@ function spendForm(id,dt){
 }
 function saveSpend(id){const a=+val('sa');if(!a)return toast('Enter the amount');if(!val('sm'))return toast('Pick how you paid');
   const old=S.spends.find(x=>x.id===id)||{};const s={...old,id:id||uid(),amount:a,date:val('sd')||today(),desc:val('sw'),mode:val('sm'),cat:val('sc'),kind:val('sk'),at:old.at||Date.now()};
-  const i=S.spends.findIndex(x=>x.id===id);i>=0?S.spends[i]=s:S.spends.push(s);save();closeModal();render();toast('Expense saved')}
-function delSpend(id){S.spends=S.spends.filter(x=>x.id!==id);save();closeModal();render();toast('Deleted')}
+  const i=S.spends.findIndex(x=>x.id===id);i>=0?S.spends[i]=s:S.spends.push(s);const mk=catKey(s.raw||s.desc);if(mk&&s.cat&&s.cat!==old.cat&&old.id){S.catMap=S.catMap||{};S.catMap[mk]=s.cat}save();closeModal();render();toast('Expense saved')}
+function delSpend(id){const x=S.spends.find(x=>x.id===id);if(x&&x.src){S.delSrc=S.delSrc||[];S.delSrc.push(x.src)}S.spends=S.spends.filter(x=>x.id!==id);save();closeModal();render();toast('Deleted')}
 function remindForm(){openModal(`<h2>Payment alerts</h2><div class="sub">Applies to every payment — cards, loans, insurance, bills, everything.</div>
   <div class="f"><label>Alert me this many days before the due date</label><select id="rd">${sel([[0,'On the due day only'],[1,'1 day before'],[2,'2 days before'],[3,'3 days before'],[5,'5 days before'],[7,'1 week before']],S.remind??1)}</select></div>
   <div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="setRemind()">Save</button></div>`)}
