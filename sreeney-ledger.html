@@ -281,6 +281,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 .spi{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer}.spi:last-child{border-bottom:0}.spi b{font-weight:600}.spi>b{white-space:nowrap;font-weight:700}.spi small{display:block;color:var(--muted);font-size:12px}
 .spcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.spcal>*{border:1px solid var(--border);background:var(--panel);border-radius:6px;height:48px;padding:3px;font-size:11px;color:var(--text);position:relative;text-align:left;vertical-align:top;display:block}.spcal .wd,.spcal .e{border:0;background:none;height:auto;text-align:center;color:var(--muted);font-weight:600}
 .spcal em{position:absolute;bottom:3px;right:3px;font-style:normal;font-weight:700;font-size:9.5px}.spcal .h{background:var(--acsoft);border-color:#c9d3ea}.spcal .x{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.spcal .o{opacity:.4}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.calh b{font-size:16px;color:var(--text)}.calh button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:50%;width:32px;height:32px;font-size:17px;cursor:pointer}.spcal .td{outline:2px solid #1e3a8a;outline-offset:-2px}.spcal .tdl{position:absolute;top:3px;right:4px;font-size:8.5px;font-weight:700;color:#1e3a8a}.spcal .x .tdl{color:#fff}
 .spe{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}.spe:last-of-type{border-bottom:0}.spe .spi{border:0;flex:1}.spx{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer;white-space:nowrap}.spx.dup{color:#1e3a8a;border-color:#1e3a8a;font-weight:600}.dupt{font-style:normal;font-size:11px;font-weight:600;color:#1e3a8a;background:var(--acsoft);border-radius:6px;padding:1px 6px;margin-left:4px}.spadd{width:100%;margin-top:8px}
 .spcr{display:block;width:100%;border:0;background:none;text-align:left;padding:7px 0;color:var(--text);cursor:pointer}.spcr .t{display:flex;justify-content:space-between;font-size:14px}.spcr small{color:var(--muted);margin-left:6px}.spcr .bar{display:block;height:6px;background:var(--border);border-radius:4px;margin-top:5px}.spcr .bar i{display:block;height:6px;background:#1e3a8a;border-radius:4px}.spcr.on .t{font-weight:700}
 @media(max-width:759px){.btabs{grid-template-columns:repeat(4,1fr)!important}}
@@ -306,6 +307,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 .tabs button.on{background:#1e3a8a;border-color:#1e3a8a}
 .top1{padding:14px 16px 6px}.top1 .lab{font-size:12.5px;font-weight:600;color:var(--muted)}
 .top1 .big{all:unset;cursor:pointer;display:block;font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.tdy{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;background:var(--acsoft);border-radius:10px;padding:8px 10px;margin:2px 0 8px;color:var(--text)}
 .top1 .pl{display:flex;justify-content:space-between;font-size:13.5px;margin:2px 0 6px}
 .kr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:1px solid var(--border);font-size:14.5px}
 .kr small{display:block;font-size:12px;color:var(--muted);font-weight:400}.kr b{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1012,7 +1014,7 @@ function amtE(x){if(x.it.xfer)return 0;if(x.paid||x.amt)return x.amt||0;if(tOf(x
 function lastAmt(it,ym){for(let k=1;k<=6;k++){const r=S.rec[it.id+'|'+addM(ym,-k)];if(r&&+r.amt)return +r.amt}return 0}
 function lastMode(it){return it.lastMode||it.mode||''}
 function pools(){const P={};S.cards.forEach(c=>{if(c.pool){(P[c.pool]=P[c.pool]||{name:c.pool,cards:[],limit:0}).cards.push(c);P[c.pool].limit=Math.max(P[c.pool].limit,+c.limit||0)}});return Object.values(P)}
-function bankUse(p){const b=(S.bankAvail||{})[p.key||p.name];if(!b||!b.asOf||(Date.now()-new Date(b.asOf+'T00:00'))/864e5>10)return null;const ids=p.cards.map(c=>'card:'+c.id);return Math.max(0,p.limit-(+b.avail||0)+S.spends.filter(s=>ids.includes(s.mode)&&s.date>b.asOf).reduce((a,s)=>a+(+s.amount||0),0))}
+function bankUse(p){const b=(S.bankAvail||{})[p.key||p.name];if(!b||!b.asOf||(Date.now()-new Date(b.asOf+'T00:00'))/864e5>35)return null;const ids=p.cards.map(c=>'card:'+c.id),cids=p.cards.map(c=>c.id),cur=ymOf(today());let paid=0;S.items.filter(i=>cids.includes(i.cardId)).forEach(i=>[addM(cur,-1),cur,addM(cur,1)].forEach(ym=>{const r=S.rec[i.id+'|'+ym];if(r&&r.paid&&r.date&&r.date>b.asOf)paid+=+r.amt||0}));return Math.max(0,p.limit-(+b.avail||0)+S.spends.filter(s=>ids.includes(s.mode)&&s.date>b.asOf).reduce((a,s)=>a+(+s.amount||0),0)-paid)}
 function usageUnits(ym){const U=pools().map(p=>{const bu=bankUse(p);return {name:p.name+' pool ('+p.cards.length+' cards)',limit:p.limit,used:bu!=null?bu:p.cards.reduce((a,c)=>a+cardUse(c,ym),0),cards:p.cards,bank:bu!=null?S.bankAvail[p.name].asOf:null}});
   S.cards.filter(c=>!c.pool).forEach(c=>{const k='card:'+c.id,bu=bankUse({key:k,cards:[c],limit:+c.limit||0});U.push({name:c.name+(c.last4?' ••'+c.last4:''),limit:+c.limit||0,used:bu!=null?bu:cardUse(c,ym),cards:[c],bank:bu!=null?S.bankAvail[k].asOf:null})});return U.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}))}
 function lastStmt(c){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),d=Math.min(+c.stmt||1,28);let ym=ymOf(t);if(+t.slice(8)<d)ym=addM(ym,-1);return ym+'-'+String(d).padStart(2,'0')}
@@ -1338,6 +1340,9 @@ function salaryBreak(){const{due,cur}=monthParts();
 function cashForm(){openModal(`<h2>Money in bank</h2><div class="sub">Total you have right now across accounts. After this, the app adds money that comes in and takes off bills paid from the bank (not card payments). Compared with what is still to pay this month.</div>
   <div class="f"><label>Amount (₹)</label><input type="number" inputmode="decimal" id="cb" value="${S.cash?S.cash.amt:''}"></div>
   <div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="setCash()">Save</button></div>`)}
+function todayLine(){const t=today(),E=entries(ymOf(t)).concat(entries(addM(ymOf(t),1))).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer&&!x.paid&&amtE(x)>0).sort((a,b)=>a.date.localeCompare(b.date));
+  const now=E.filter(x=>x.date<=t),nx=E.find(x=>x.date>t),sum=now.reduce((a,x)=>a+amtE(x),0);
+  return `<div class="tdy"><span>${now.length?`<b>Due now: ${rs(sum)}</b> (${now.length} item${now.length>1?'s':''} · today + overdue)`:'<b>Nothing to pay today</b>'}</span>${nx?`<span>Next: ${dLabel(nx.date)} · ${esc(nx.it.name)} ${rs(amtE(nx))}</span>`:''}</div>`}
 function vPay(){
   const t=totals(YM),cur=ymOf(today()),rv=reviewList().length;
   const isCur=YM===cur,tot=t.paid+t.due,sh=isCur?shortNow():null,an=isCur?addedNote():'';
@@ -1346,6 +1351,7 @@ function vPay(){
     <button class="big" onclick="${isCur?'salaryBreak()':''}">${rs(tot)}</button>
     <div class="bar" style="height:8px;margin:6px 0"><i style="width:${tot?Math.min(t.paid/tot*100,100):0}%"></i></div>
     <div class="pl"><span>Paid ${rs(t.paid)}</span><b>Left ${rs(t.due)}</b></div>
+    ${isCur?todayLine():''}
     ${an?`<div class="hint" style="color:var(--green)">${an}</div>`:''}
     ${t.early?`<button class="kr" onclick="salaryBreak()"><span>Overdue from earlier months</span><b style="color:var(--red)">${rs(t.early)}</b></button>`:''}
     <button class="kr" onclick="chip='in';showPaid=false;render()"><span>Came in</span><b>${rs(t.inGot)}</b></button>
@@ -1523,9 +1529,11 @@ function sumLoans(){
   const ls=activeLoans();if(!ls.length)return'';
   const own=ls.filter(i=>!i.inBill),cemi=ls.filter(i=>i.inBill);
   const emi=own.reduce((a,i)=>a+ +i.amt,0),cemiM=cemi.filter(i=>(!i.inBillFrom||YM>=i.inBillFrom)&&(loanLeft(i,YM)||0)>0).reduce((a,i)=>a+(+i.amt||0),0),total=ls.reduce((a,i)=>a+toPay(i,YM),0),d=debtFree();
-  const {withR,noR}=prepayOrder(),order=[...withR,...noR],mxL=Math.max(1,...ls.map(i=>loanLeft(i,YM)||0)),all=isOpen('prepayAll',false);
-  const pr=(i,n)=>{const l=loanLeft(i,YM);return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="editItem('${i.id}')"><b>${tagH(i)}${esc(i.name)}</b><small>${i.roi?i.roi+'% · ':''}${rs(toPay(i,YM))} to pay${l!=null?' · '+l+'m left':''}</small>${l!=null?`<span class="bar" style="display:block;margin:4px 0 0"><i style="width:${Math.max(l/mxL*100,2)}%"></i></span>`:''}</button><div class="ra"><b>${+i.amt?rs(i.amt):'—'}</b></div></div>`};
+  const {withR,noR}=prepayOrder(),order0=[...withR,...noR],insL=order0.filter(i=>!i.inBill&&/insurance/i.test(i.name)),order=insL.length>1?order0.filter(i=>!insL.includes(i)||i===insL[0]).map(i=>i===insL[0]?{_ins:insL,name:'Loan insurances ('+insL.length+')',roi:Math.max(...insL.map(x=>+x.roi||0)),amt:insL.reduce((a,x)=>a+(+x.amt||0),0)}:i):order0,mxL=Math.max(1,...ls.map(i=>loanLeft(i,YM)||0)),all=isOpen('prepayAll',false);
+  const pr=(i,n)=>{if(i._ins){const L=i._ins,l=Math.max(...L.map(x=>loanLeft(x,YM)||0)),tp=L.reduce((a,x)=>a+toPay(x,YM),0);return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="goTo('manage')"><b>${esc(i.name)}</b><small>${i.roi?i.roi+'% · ':''}${rs(tp)} to pay · up to ${l}m left</small><span class="bar" style="display:block;margin:4px 0 0"><i style="width:${Math.max(l/mxL*100,2)}%"></i></span></button><div class="ra"><b>${rs(i.amt)}</b></div></div>`}const l=loanLeft(i,YM);return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="editItem('${i.id}')"><b>${tagH(i)}${esc(i.name)}</b><small>${i.roi?i.roi+'% · ':''}${rs(toPay(i,YM))} to pay${l!=null?' · '+l+'m left':''}</small>${l!=null?`<span class="bar" style="display:block;margin:4px 0 0"><i style="width:${Math.max(l/mxL*100,2)}%"></i></span>`:''}</button><div class="ra"><b>${+i.amt?rs(i.amt):'—'}</b></div></div>`};
+  const intM=Math.round(ls.filter(i=>!i.noDebt&&emiInM(i,YM)>0&&+i.roi).reduce((a,i)=>a+loanCalc(i,YM).pv*(+i.roi/1200),0));
   const body=`<button class="kr" style="border-top:0"><span>EMIs this month<small>bank ${rs(emi)} + card ${rs(cemiM)}</small></span><b>${rs(emi+cemiM)}</b></button>
+   <button class="kr"><span>Interest inside this month's EMIs<small>the part that is pure cost · approx</small></span><b>${rs(intM)}</b></button>
    ${d?`<button class="kr"><span>Debt-free<small>last EMI · ${esc(d.last[0].name)}</small></span><b>${mName(d.last[1])} · ${(d.m/12).toFixed(1)} yrs</b></button>`:''}
    ${(()=>{const P=emiPath();if(P.length<2)return'';const all2=isOpen('emiPath',false),rows=P.slice(1,all2?P.length:6);
      return `<div class="gh">EMIs going down · no new loans assumed</div><table class="tb"><tbody>${rows.map(r=>`<tr><td>From ${mName(r.ym)}<small>${r.ended.length?esc(r.ended.join(', '))+' end'+(r.ended.length>1?'':'s'):''}${r.started&&r.started.length?(r.ended.length?' · ':'')+r.started.length+' new EMI'+(r.started.length>1?'s':'')+' start':''}</small></td><td class="n"><b>${rs(r.t)}</b><small>${r.t<P[0].t?'−'+rs(P[0].t-r.t):'+'+rs(r.t-P[0].t)} vs this month</small></td></tr>`).join('')}</tbody></table>${P.length>6?`<button class="more" onclick="togF('emiPath',false)">${all2?'Show less':'Show all '+(P.length-1)}</button>`:''}`})()}
@@ -1568,9 +1576,8 @@ function sumSnapshot(){
   const body=`
    <div class="msg">
     ${card('Loans',order.filter(k=>G[k]).map(k=>tr(k,rs(G[k].pv))).join(''),`<div class="mst mst3"><div><span>Principal left</span><b>${rs(pv)}</b></div><div><span>Interest still to pay</span><b>${rs(int)}</b><small>≈${pv?Math.round(int/pv*100):0}% on top</small></div><div><span>Total to repay</span><b>${rs(pv+int)}</b></div></div><div class="msh" style="margin-top:6px">Principal left by type</div>`)}
-    ${card('Mandatory · '+mName(cur),tr('Bank & other loan EMIs',rs(bankE))+tr('Card EMIs',rs(cardE),'(inside card bills)')+nd.map(i=>tr(esc(i.name),rs(i.amt),loanEnd(i)?'· ends '+mName(loanEnd(i)):'')).join('')+tr('Home expenses',rs(home))+tr('Power',rs(+MF.power||0),'· fixed')+tr('Gas',rs(+MF.gas||0),'· fixed')+tr('Groceries',rs(gro),'· spent this month')+tr('Fuel',rs(fuel),'· spent this month')+tr('SIP + RD',rs(sip))+tr('Insurance due this month',rs(insM))+(bor?tr('Borrowing cost',rs(bor),'· 3% on gap'):'')+tr('Total this month',rs(need),'',1))}
+    ${card('Mandatory · '+mName(cur),tr('Bank & other loan EMIs',rs(bankE))+tr('Card EMIs',rs(cardE),'(inside card bills)')+nd.map(i=>tr(esc(i.name),rs(i.amt),loanEnd(i)?'· ends '+mName(loanEnd(i)):'')).join('')+tr('Home expenses',rs(home))+tr('Power',rs(+MF.power||0),'· fixed')+tr('Gas',rs(+MF.gas||0),'· fixed')+tr('Groceries',rs(gro),'· spent this month')+tr('Fuel',rs(fuel),'· spent this month')+tr('SIP + RD',rs(sip))+tr('Insurance due this month',rs(insM))+(bor?tr('Borrowing cost',rs(bor),'· 3% on gap'):'')+tr('Total this month',rs(need),'',1)+tr('Income this month',rs(inc))+tr(gap>=0?'Spare this month':'Monthly gap',(gap<0?'− ':'')+rs(Math.abs(gap)),'',1)+drops.map(r=>tr('EMIs drop to',rs(r.t),'· '+mName(r.ym))).join(''))}
     ${card('Fees & insurance (when due)',(edu.length?edu.map(x=>tr(esc(x.it.name),rs(amtE(x)),dLabel(x.date))).join(''):tr('Education this month','—'))+tr('Insurance due this month',rs(insM))+tr('Insurance · next 12 months',rs(insY)))}
-    ${card('Income vs need',tr('Income this month',rs(inc))+tr('Mandatory this month',rs(need))+tr(gap>=0?'Spare this month':'Monthly gap',(gap<0?'− ':'')+rs(Math.abs(gap)),'',1)+drops.map(r=>tr('EMIs drop to',rs(r.t),'· '+mName(r.ym))).join(''))}
    </div>
    ${top.length?card('Close first · highest rate',top.map((o,k)=>{const fee=o.i.inBill?o.c.pv*0.0354:0;return tr((k+1)+'. '+esc(o.i.name)+` <small style="display:block">owe ${rs(o.c.pv)} · closing now saves ≈ ${rs(Math.max(o.c.int-fee,0))}${fee?' after 3% fee':''}</small>`,o.i.roi+'%')}).join('')):''}
    <div class="hint">Refreshes by itself every month. Education fees are not in the monthly total. Card swipes are extra.</div>`;
@@ -1644,13 +1651,12 @@ function askAnswer(q){
   if(last){const x=sp[0];return {say:`Last ${cat||'spend'}: ${rs(x.amount)} on ${dLabel(x.date)}, ${modeName(x.mode)||'cash'}.`,html:li(x)+(sp[1]?'<div class="anote">Before that: '+dLabel(sp[1].date)+' · '+rs(sp[1].amount)+'</div>':'')}}
   const tot=sp.reduce((a,x)=>a+ +x.amount,0);
   return {say:`${sp.length} ${what} ${per?per.lbl:''}, total ${rs(tot)}.`,html:askRow(esc(what)+(per?' · '+per.lbl:''),`${sp.length} · ${rs(tot)}`)+sp.slice(0,10).map(li).join('')+(sp.length>10?`<div class="anote">+${sp.length-10} more</div>`:'')}}
-const ASK_HELP=`<div class="anote">Try: <i>swipes above 10000 this month</i> · <i>last fuel spend</i> · <i>groceries in Oct</i> · <i>HDFC spends</i> · <i>next due</i> · <i>KIA loan</i> · <i>ICICI available</i> · <i>income this month</i> · తెలుగు: <i>ఈ నెల పెట్రోల్ ఖర్చు ఎంత</i></div>`;
+const ASK_HELP=`<div class="anote">Try: <i>swipes above 10000 this month</i> · <i>last fuel spend</i> · <i>groceries in Oct</i> · <i>HDFC spends</i> · <i>next due</i> · <i>KIA loan</i> · <i>ICICI available</i> · <i>income this month</i></div>`;
 function askBox(){return `<div class="ask card0"><div class="askin"><input id="askQ" placeholder="🔍 Ask: last fuel spend, swipes above 10000…" value="${esc(ASKQ)}" onkeydown="if(event.key==='Enter'){ASKQ=this.value;askRun()}" oninput="ASKQ=this.value">
-  <button class="askb${ASKREC?' rec':''}" id="askMic" onclick="askVoice()" title="Speak">🎤</button><button class="askb" onclick="askClear()" title="Clear">✕</button></div>
-  <div class="asklang"><button class="${ASKLANG==='en-IN'?'on':''}" onclick="askLang('en-IN')">English</button><button class="${ASKLANG==='te-IN'?'on':''}" onclick="askLang('te-IN')">తెలుగు</button><span id="askSt"></span></div>
+  <button class="askb" onclick="askClear()" title="Clear">✕</button></div>
   <div id="askA">${ASKA||ASK_HELP}</div></div>`}
 function askRun(){const q=(document.getElementById('askQ')||{}).value??ASKQ;ASKQ=q;let r;try{r=askAnswer(q)}catch(e){r={say:'',html:'<div class="anote">Could not answer that. Try different words.</div>'}}
-  ASKA=r?`<div class="asay">${esc(r.say)}${r.say&&'speechSynthesis' in window?' <button class="askb sm" onclick="askSpeak()" title="Read aloud">🔊</button>':''}</div>${r.html}`:'';window._askSay=r&&r.say;
+  ASKA=r?`<div class="asay">${esc(r.say)}</div>${r.html}`:'';window._askSay=r&&r.say;
   const a=document.getElementById('askA');if(a)a.innerHTML=ASKA||ASK_HELP}
 function askSpeak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(window._askSay||'');u.lang='en-IN';speechSynthesis.speak(u)}catch(e){}}
 function askClear(){ASKQ='';ASKA='';window._askSay='';try{ASKREC&&ASKREC.abort()}catch(e){}ASKREC=null;try{speechSynthesis.cancel()}catch(e){}
@@ -1692,13 +1698,13 @@ function vSpends(){
   }else if(SPV==='cal'){
     const y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),D={};L.forEach(s=>D[s.date]=(D[s.date]||0)+(+s.amount||0));
     let cells=['S','M','T','W','T','F','S'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="e"></div>'.repeat(first);
-    for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),v=D[k]||0,fut=k>today();cells+=`<button class="${k===SPDAY?'x':v>5000?'h':''}${fut?' o':''}" ${fut?'':`onclick="spSet('d','${k}')"`}>${d}${v?`<em>${Math.round(v).toLocaleString('en-IN')}</em>`:''}</button>`}
+    for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),v=D[k]||0,fut=k>today();cells+=`<button class="${k===SPDAY?'x':v>5000?'h':''}${fut?' o':''}${k===today()?' td':''}" ${fut?'':`onclick="spSet('d','${k}')"`}>${d}${k===today()?'<span class="tdl">Today</span>':''}${v?`<em>${Math.round(v).toLocaleString('en-IN')}</em>`:''}</button>`}
     const sel=SPDAY&&ymOf(SPDAY)===ym?L.filter(s=>s.date===SPDAY):[];
-    body=`<div class="spc"><div class="spcal">${cells}</div><div class="hint">Shaded = above ₹5,000 · tap a day to see its swipes · ${rs(tot)} this month</div></div>`+(SPDAY&&ymOf(SPDAY)===ym?spDayEdit(SPDAY,sel):'');
+    body=`<div class="spc"><div class="calh"><button onclick="shiftM(-1)" aria-label="Previous month">‹</button><b>${new Date(y,m-1,1).toLocaleString('en-IN',{month:'long'})} ${y}</b><button onclick="shiftM(1)" aria-label="Next month">›</button></div><div class="spcal">${cells}</div><div class="hint">Shaded = above ₹5,000 · tap a day to see its swipes · ${rs(tot)} this month</div></div>`+(SPDAY&&ymOf(SPDAY)===ym?spDayEdit(SPDAY,sel):'');
   }else{
     const C={};L.forEach(s=>{const k=s.cat||'Other';C[k]=(C[k]||0)+(+s.amount||0)});const rows=Object.entries(C).sort((a,b)=>b[1]-a[1]);
     const prev=spSum(spList(addM(ym,-1),SPB)),diff=tot-prev;
-    body=`<div class="spc spsum"><div>Spent<b>${rs(tot)}</b></div><div>vs ${MN[+addM(ym,-1).slice(5)-1]}<b>${diff>0?'+':diff<0?'−':''}${rs(Math.abs(diff))}</b></div><div>Top<b>${rows[0]?esc(rows[0][0]):'—'}</b></div></div>`+
+    body=`<div class="spc spsum"><div>Spent<b>${rs(tot)}</b></div><div>Swipes<b>${L.length}</b></div><div>Top<b>${rows[0]?esc(rows[0][0]):'—'}</b></div></div>`+
       `<div class="spc">${rows.length?rows.map(([k,v])=>{const p=tot?Math.round(v*100/tot):0;return `<button class="spcr${SPCAT===k?' on':''}" onclick="spSet('c','${esc(k).replace(/'/g,"&#39;")}')"><span class="t"><span>${esc(k)}<small>${p}%</small></span><b>${rs(v)}</b></span><span class="bar"><i style="width:${Math.max(p,1)}%"></i></span></button>`}).join('')+'<div class="hint">Tap a category to see its swipes</div>':'<div class="hint">No spends this month.</div>'}</div>`+
       (SPCAT&&C[SPCAT]?`<div class="spc"><div class="spdh"><span style="font-size:15px">${esc(SPCAT)}</span><b>${rs(C[SPCAT])}</b></div>${L.filter(s=>(s.cat||'Other')===SPCAT).map(s=>spItem({...s,desc:(s.desc||s.cat)+' · '+dLabel(s.date)})).join('')}</div>`:'');
   }
@@ -1794,7 +1800,7 @@ function vManage(){
    <button onclick="resetSeed()">↺ Reset<small>Back to sheet data</small></button>
    ${typeof signOut==='function'?'<button onclick="signOut()">🚪 Sign out<small>Clears this device</small></button>':''}
   </div><input type="file" id="imp" accept=".json" class="hide" onchange="importJSON(this.files[0])">
-  <div class="hint">${SYNC_NOTE}</div>`,'#0f9488',false)}`}`;
+  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 11 Dec 2026</div>`,'#0f9488',false)}`}`;
 }
 
 /* ---------- install as app ---------- */
