@@ -281,6 +281,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 .spi{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer}.spi:last-child{border-bottom:0}.spi b{font-weight:600}.spi>b{white-space:nowrap;font-weight:700}.spi small{display:block;color:var(--muted);font-size:12px}
 .spcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.spcal>*{border:1px solid var(--border);background:var(--panel);border-radius:6px;height:48px;padding:3px;font-size:11px;color:var(--text);position:relative;text-align:left;vertical-align:top;display:block}.spcal .wd,.spcal .e{border:0;background:none;height:auto;text-align:center;color:var(--muted);font-weight:600}
 .spcal em{position:absolute;bottom:3px;right:3px;font-style:normal;font-weight:700;font-size:9.5px}.spcal .h{background:var(--acsoft);border-color:#c9d3ea}.spcal .x{background:#1e3a8a;color:#fff;border-color:#1e3a8a}.spcal .o{opacity:.4}
+.spe{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}.spe:last-of-type{border-bottom:0}.spe .spi{border:0;flex:1}.spx{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer;white-space:nowrap}.spx.dup{color:#1e3a8a;border-color:#1e3a8a;font-weight:600}.dupt{font-style:normal;font-size:11px;font-weight:600;color:#1e3a8a;background:var(--acsoft);border-radius:6px;padding:1px 6px;margin-left:4px}.spadd{width:100%;margin-top:8px}
 .spcr{display:block;width:100%;border:0;background:none;text-align:left;padding:7px 0;color:var(--text);cursor:pointer}.spcr .t{display:flex;justify-content:space-between;font-size:14px}.spcr small{color:var(--muted);margin-left:6px}.spcr .bar{display:block;height:6px;background:var(--border);border-radius:4px;margin-top:5px}.spcr .bar i{display:block;height:6px;background:#1e3a8a;border-radius:4px}.spcr.on .t{font-weight:700}
 @media(max-width:759px){.btabs{grid-template-columns:repeat(4,1fr)!important}}
 /* ===== clean redesign (Nov 2026): one colour, plain cards ===== */
@@ -777,6 +778,11 @@ function runFixes20(){
 function runFixes21(){S.fixes=S.fixes||{};if(S.fixes.f21)return false;
   S.items.forEach(i=>{if(/· SmartEMI (24m|12m)$/.test(i.name||'')&&i.inBillFrom==='2026-12'&&!i.conv)i.conv=/Paytm/.test(i.name)?'2026-11-06':'2026-11-07';if(/· EMI 1\.5L \(18m\)$/.test(i.name||'')&&!i.conv)i.conv='2026-11-07'});
   S.fixes.f21=true;return true}
+function runFixes28(){S.fixes=S.fixes||{};if(S.fixes.f28)return false;
+  ['4936','2152'].forEach(l=>{const c=S.cards.find(c=>c.last4===l);if(c){c.pool='Axis';c.limit=632000}});
+  const u=S.cards.find(c=>c.last4==='3277');S.bankAvail=S.bankAvail||{};if(u)S.bankAvail['card:'+u.id]={avail:115773,asOf:'2026-12-09',src:'bank app'};
+  const xi=S.items.find(i=>i.xfer);if(xi){xi.remFrom='2026-12';const e=entry(xi,'2026-12'),r=S.rec[e.key]||{};if(!r.paid)S.rec[e.key]={...r,amt:r.amt||+xi.amt,paid:true,date:'2026-12-04',mode:'ICICI → HDFC transfer (confirmed)'}}
+  logA('App','Axis cards pooled, Uni bank limit, Dec transfer marked done','');S.fixes.f28=true;return true}
 function runFixes27(){S.fixes=S.fixes||{};if(S.fixes.f27)return false;
   const ar=S.cards.find(c=>c.last4==='4936'),io=S.cards.find(c=>c.last4==='2152');
   const setPaid=(c,ym,amt,date)=>{const bi=c&&S.items.find(i=>i.cardId===c.id);if(!bi)return;const e=entry(bi,ym),r=S.rec[e.key]||{};if(r.paid)return;S.rec[e.key]={...r,amt,paid:true,date,mode:'Paid (confirmed 9 Dec)',src:'Axis statement'}};
@@ -823,7 +829,7 @@ function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(!/\s/.test(d)&&/^[a-z]{1,4}$/.test(d))return true;
   return false}
 const cleanMerchant=m=>String(m||'').replace(/^(upi|pos|ecom|php\*?|rel\*)\s*/i,'').replace(/\s{2,}/g,' ').trim();
-let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
+let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27,runFixes28].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){saveLocal();if(DB){clearTimeout(syncT);setSync('busy','Syncing');syncT=setTimeout(push,700)}}
 
@@ -847,7 +853,7 @@ async function push(){
 function applyRemote(m){
   const rest=JSON.parse(m.v2main),spends=[];
   Object.keys(m).filter(k=>k.startsWith('v2sp-')).forEach(k=>spends.push(...JSON.parse(m[k])));
-  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27){logA('App','One-time data corrections applied');save()}else saveLocal();
+  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27(),fx28=runFixes28();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27||fx28){logA('App','One-time data corrections applied');save()}else saveLocal();
   if(!$('#lock').classList.contains('hide')){if(pinStage==='enter'){pinBuf='';pinUI()}}else render();
 }
 /* ---------- Firebase (Google sign-in + Firestore) ---------- */
@@ -1006,9 +1012,9 @@ function amtE(x){if(x.it.xfer)return 0;if(x.paid||x.amt)return x.amt||0;if(tOf(x
 function lastAmt(it,ym){for(let k=1;k<=6;k++){const r=S.rec[it.id+'|'+addM(ym,-k)];if(r&&+r.amt)return +r.amt}return 0}
 function lastMode(it){return it.lastMode||it.mode||''}
 function pools(){const P={};S.cards.forEach(c=>{if(c.pool){(P[c.pool]=P[c.pool]||{name:c.pool,cards:[],limit:0}).cards.push(c);P[c.pool].limit=Math.max(P[c.pool].limit,+c.limit||0)}});return Object.values(P)}
-function bankUse(p){const b=(S.bankAvail||{})[p.name];if(!b||!b.asOf||(Date.now()-new Date(b.asOf+'T00:00'))/864e5>10)return null;const ids=p.cards.map(c=>'card:'+c.id);return Math.max(0,p.limit-(+b.avail||0)+S.spends.filter(s=>ids.includes(s.mode)&&s.date>b.asOf).reduce((a,s)=>a+(+s.amount||0),0))}
+function bankUse(p){const b=(S.bankAvail||{})[p.key||p.name];if(!b||!b.asOf||(Date.now()-new Date(b.asOf+'T00:00'))/864e5>10)return null;const ids=p.cards.map(c=>'card:'+c.id);return Math.max(0,p.limit-(+b.avail||0)+S.spends.filter(s=>ids.includes(s.mode)&&s.date>b.asOf).reduce((a,s)=>a+(+s.amount||0),0))}
 function usageUnits(ym){const U=pools().map(p=>{const bu=bankUse(p);return {name:p.name+' pool ('+p.cards.length+' cards)',limit:p.limit,used:bu!=null?bu:p.cards.reduce((a,c)=>a+cardUse(c,ym),0),cards:p.cards,bank:bu!=null?S.bankAvail[p.name].asOf:null}});
-  S.cards.filter(c=>!c.pool).forEach(c=>U.push({name:c.name+(c.last4?' ••'+c.last4:''),limit:+c.limit||0,used:cardUse(c,ym),cards:[c]}));return U.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}))}
+  S.cards.filter(c=>!c.pool).forEach(c=>{const k='card:'+c.id,bu=bankUse({key:k,cards:[c],limit:+c.limit||0});U.push({name:c.name+(c.last4?' ••'+c.last4:''),limit:+c.limit||0,used:bu!=null?bu:cardUse(c,ym),cards:[c],bank:bu!=null?S.bankAvail[k].asOf:null})});return U.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}))}
 function lastStmt(c){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),d=Math.min(+c.stmt||1,28);let ym=ymOf(t);if(+t.slice(8)<d)ym=addM(ym,-1);return ym+'-'+String(d).padStart(2,'0')}
 function plNow(it,ym){const p=+it.principalLeft;if(!p)return 0;if(!(+it.left))return p;const n=loanLeft(it,ym);if(n==null)return p;return Math.max(0,Math.round(p*Math.min(n,+it.left)/+it.left))}
 function emiOut(it){const ym=ymOf(today());if(it.hold||it.noBlock)return 0;if(it.blockMode==='emiLeft'&&+it.amt&&+it.left){const n=loanLeft(it,ym);return Math.round((n||0)*it.amt)}if(+it.principalLeft)return plNow(it,ym);
@@ -1247,7 +1253,8 @@ function mailApply(id,quiet,auto){
   else if(m.kind==='debit'){const e=x.hit;recU(e.key);const r=S.rec[e.key]||{};S.rec[e.key]={...r,amt:m.amt,paid:true,date:m.date,mode:m.acct?`${m.bank} a/c ••${m.acct}`:`${m.bank} (email)`}}
   else{
     const c=x.f.c;
-    if(m.kind==='spend'){if(S.spends.some(s=>s.src===id))return false;const nm=cleanMerchant(m.merchant),nl=isNameless(nm)&&S.cats.includes('General');S.spends.push({id:uid(),amount:m.amt,date:m.date,desc:nl?'General':nm,raw:nm,mode:'card:'+c.id,cat:nl?'General':guessCat(nm),kind:'Ad hoc',at:Date.now(),src:id,auto:true});U.push({t:'spend',src:id})}
+    if(m.kind==='spend'){if(S.spends.some(s=>s.src===id))return false;const nm=cleanMerchant(m.merchant),nl=isNameless(nm)&&S.cats.includes('General');S.spends.push({id:uid(),amount:m.amt,date:m.date,desc:nl?'General':nm,raw:nm,mode:'card:'+c.id,cat:nl?'General':guessCat(nm),kind:'Ad hoc',at:Date.now(),src:id,auto:true});U.push({t:'spend',src:id});
+      if(m.avail!=null&&!isNaN(+m.avail)){const k=c.pool||('card:'+c.id),o=(S.bankAvail=S.bankAvail||{})[k];if(!o||!o.asOf||m.date>=o.asOf)S.bankAvail[k]={avail:+m.avail,asOf:m.date,src:'swipe alert'}}}
     else{
       cU(c);if(x.f.setL4&&!c.last4)c.last4=x.f.setL4;
       const it=S.items.find(i=>i.cardId===c.id);
@@ -1666,6 +1673,10 @@ const spSum=L=>L.reduce((a,s)=>a+(+s.amount||0),0);
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function spItem(s){return `<button class="spi" onclick="spendForm('${s.id}')"><span><b>${esc(s.desc||s.cat||'Spend')}</b><small>${esc([s.cat,modeName(s.mode)||'Cash / UPI'].filter(Boolean).join(' · '))}</small></span><b>${rs(s.amount)}</b></button>`}
 function spDay(d,L){const t=spSum(L),dt=new Date(d+'T00:00');return `<div class="spc"><div class="spdh"><span>${+d.slice(8)}<small>${WD[dt.getDay()]}${d===SPDAY&&SPV==='cal'?' · selected':''}</small></span><b>${rs(t)}</b></div>${L.map(spItem).join('')}</div>`}
+function spDel(id,dup){const i=S.spends.findIndex(x=>x.id===id);if(i<0)return;const [x]=S.spends.splice(i,1);save();render();toast(dup?'Duplicate removed':'Swipe deleted',()=>{S.spends.splice(i,0,x);save();render()})}
+function spDayEdit(d,L){const t=spSum(L),dt=new Date(d+'T00:00'),seen={};
+  const rows=L.map(s=>{const k=s.mode+'|'+Math.round(+s.amount*100),dup=seen[k];seen[k]=1;return `<div class="spe"><button class="spi" onclick="spendForm('${s.id}')"><span><b>${esc(s.desc||s.cat||'Spend')}${dup?' <i class="dupt">possible duplicate</i>':''}</b><small>${esc([s.cat,modeName(s.mode)||'Cash / UPI'].filter(Boolean).join(' · '))}</small></span><b>${rs(s.amount)}</b></button>${dup?`<button class="spx dup" onclick="spDel('${s.id}',1)">Remove duplicate</button>`:`<button class="spx" aria-label="Delete" title="Delete" onclick="spDel('${s.id}')">🗑</button>`}</div>`}).join('');
+  return `<div class="spc"><div class="spdh"><span>${+d.slice(8)}<small>${WD[dt.getDay()]} · selected</small></span><b>${rs(t)}</b></div>${rows||'<div class="hint">No swipes on this day.</div>'}<button class="btn spadd" onclick="spendForm(null,'${d}')">➕ Add swipe on ${dLabel(d)}</button></div>`}
 function spSet(k,v){if(k==='v'){SPV=v;try{localStorage.setItem('sl_spv',v)}catch(e){}}if(k==='b')SPB=v;if(k==='d')SPDAY=SPDAY===v?'':v;if(k==='c')SPCAT=SPCAT===v?'':v;render()}
 function vSpends(){
   const ym=YM,cur=ymOf(today()),L=spList(ym,SPB),tot=spSum(L);
@@ -1681,9 +1692,9 @@ function vSpends(){
   }else if(SPV==='cal'){
     const y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),D={};L.forEach(s=>D[s.date]=(D[s.date]||0)+(+s.amount||0));
     let cells=['S','M','T','W','T','F','S'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="e"></div>'.repeat(first);
-    for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),v=D[k]||0,fut=k>today();cells+=`<button class="${k===SPDAY?'x':v>5000?'h':''}${fut?' o':''}" ${v?`onclick="spSet('d','${k}')"`:''}>${d}${v?`<em>${Math.round(v).toLocaleString('en-IN')}</em>`:''}</button>`}
+    for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),v=D[k]||0,fut=k>today();cells+=`<button class="${k===SPDAY?'x':v>5000?'h':''}${fut?' o':''}" ${fut?'':`onclick="spSet('d','${k}')"`}>${d}${v?`<em>${Math.round(v).toLocaleString('en-IN')}</em>`:''}</button>`}
     const sel=SPDAY&&ymOf(SPDAY)===ym?L.filter(s=>s.date===SPDAY):[];
-    body=`<div class="spc"><div class="spcal">${cells}</div><div class="hint">Shaded = above ₹5,000 · tap a day to see its swipes · ${rs(tot)} this month</div></div>`+(sel.length?spDay(SPDAY,sel):'');
+    body=`<div class="spc"><div class="spcal">${cells}</div><div class="hint">Shaded = above ₹5,000 · tap a day to see its swipes · ${rs(tot)} this month</div></div>`+(SPDAY&&ymOf(SPDAY)===ym?spDayEdit(SPDAY,sel):'');
   }else{
     const C={};L.forEach(s=>{const k=s.cat||'Other';C[k]=(C[k]||0)+(+s.amount||0)});const rows=Object.entries(C).sort((a,b)=>b[1]-a[1]);
     const prev=spSum(spList(addM(ym,-1),SPB)),diff=tot-prev;
@@ -1995,8 +2006,8 @@ function saveCard(id){
   save();closeModal();render();toast('Card saved');
 }
 function delCard(id){if(!confirm('Delete this card and its bill reminders?'))return;S.cards=S.cards.filter(c=>c.id!==id);const b=S.items.filter(i=>i.cardId===id).map(i=>i.id);S.items=S.items.filter(i=>!b.includes(i.id));Object.keys(S.rec).forEach(k=>{if(b.includes(k.split('|')[0]))delete S.rec[k]});save();closeModal();render()}
-function spendForm(id){
-  const s=S.spends.find(x=>x.id===id)||{date:today(),kind:'Ad hoc',cat:'Shopping'};
+function spendForm(id,dt){
+  const s=S.spends.find(x=>x.id===id)||{date:dt||today(),kind:'Ad hoc',cat:'Shopping'};
   openModal(`<h2>${id?'Edit expense':'Add expense'}</h2><div class="sub">Card swipe, UPI or cash.</div>
    <div class="f2"><div class="f"><label>Amount (₹)</label><input type="number" inputmode="decimal" id="sa" value="${s.amount??''}"></div><div class="f"><label>Date</label><input type="date" id="sd" value="${s.date}"></div></div>
    <div class="f"><label>What for</label><input id="sw" value="${esc(s.desc)}" placeholder="e.g. Petrol, D-Mart, Doctor">${s.raw&&s.raw!==s.desc?`<small style="color:var(--muted);font-size:12px">Bank text: ${esc(s.raw)}</small>`:''}</div>
@@ -2017,13 +2028,13 @@ function modesForm(){openModal(`<h2>Payment modes</h2><div class="sub">One per l
 /* ---------- reminders ---------- */
 function updateBell(){const n=alertsNow().length,b=$('#bellN');b.textContent=n;b.classList.toggle('hide',!n)}
 let remOpen=false;
-function xferDue(){const t=today(),cur=ymOf(t),r=[];S.items.filter(i=>i.xfer&&!i.hold).forEach(it=>{[cur,addM(cur,1)].forEach(ym=>{if(!occurs(it,ym))return;const x=entry(it,ym);if(x.paid)return;
-    const pm=addM(ym,-1),ws=pm+'-'+String(Math.min(30,new Date(+pm.slice(0,4),+pm.slice(5,7),0).getDate())).padStart(2,'0');if(t>=ws&&t<=x.date)r.push(x)})});return r}
+function xferDue(){const t=today(),cur=ymOf(t),r=[];S.items.filter(i=>i.xfer&&!i.hold).forEach(it=>{[addM(cur,-1),cur].forEach(ym=>{if(!occurs(it,ym))return;const x=entry(it,ym);if(x.paid)return;
+    const ws=ym+'-01';if(t>=ws&&ym>=(it.remFrom||'2026-12'))r.push(x)})});return r}
 function xferPopup(){const L=xferDue();if(!L.length)return false;const x=L[0];remOpen=false;
   openModal(`<h2>🔁 Transfer reminder</h2><div class="sub">Move money so the HDFC EMIs (1st–10th) don't bounce.</div>
-   <div class="row"><div class="rb"><b>${tagH(x.it)}${esc(x.it.name)}</b><small>Do it by ${dLabel(x.date)} · ${x.n<=0?'today is the last day':x.n+' days left'}</small></div><div class="ra"><b>${rs(x.amt)}</b></div></div>
-   <div class="hint">This pops up every day from the 30th until you tick it. It is your own money moving — not counted as spending.</div>
-   <div class="acts"><button class="btn" onclick="closeModal();showReminders(true)">Remind me later</button><button class="btn ok" onclick="donePaid('${x.it.id}','${x.ym}','ICICI → HDFC transfer');closeModal();toast('Transfer done ✓')">✓ Done, transferred</button></div>`);return true}
+   <div class="row"><div class="rb"><b>${tagH(x.it)}${esc(x.it.name)}</b><small>${mName(x.ym)} · do it by ${dLabel(x.date)}${x.n<0?' · overdue':''}</small></div><div class="ra"><b>${rs(x.amt)}</b></div></div>
+   <div class="hint">This pops up from the 1st, every time you open the app, until you tap Transfer complete. It is your own money moving — not counted as spending.</div>
+   <div class="acts"><button class="btn" onclick="closeModal();showReminders(true)">Remind later</button><button class="btn ok" onclick="donePaid('${x.it.id}','${x.ym}','ICICI → HDFC transfer');closeModal();toast('Transfer done ✓')">✓ Transfer complete</button></div>`);return true}
 function showReminders(auto){
   const a=alertsNow().filter(x=>!x.paid&&!(S.rec[x.key]&&S.rec[x.key].paid));if(auto&&!a.length)return;remOpen=true;
   openModal(`<h2>${a.length?'Needs your attention':'All clear'}</h2><div class="sub">${a.length?'Overdue and due in the next few days':'Nothing overdue or due soon.'}</div>${a.map(row).join('')}<div class="acts"><button class="btn pri" onclick="closeModal()">Close</button></div>`);
