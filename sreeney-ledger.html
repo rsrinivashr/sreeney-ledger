@@ -780,6 +780,14 @@ function runFixes20(){
 function runFixes21(){S.fixes=S.fixes||{};if(S.fixes.f21)return false;
   S.items.forEach(i=>{if(/· SmartEMI (24m|12m)$/.test(i.name||'')&&i.inBillFrom==='2026-12'&&!i.conv)i.conv=/Paytm/.test(i.name)?'2026-11-06':'2026-11-07';if(/· EMI 1\.5L \(18m\)$/.test(i.name||'')&&!i.conv)i.conv='2026-11-07'});
   S.fixes.f21=true;return true}
+function runFixes29(){S.fixes=S.fixes||{};if(S.fixes.f29)return false;
+  const bl=S.items.find(i=>/baleno|tata capital/i.test(i.name||'')&&tOf(i)==='loan');if(bl){bl.byOther='SSHN';bl.note=(bl.note?bl.note+' · ':'')+'Paid by SSHN sales / Shantinagar rents — not from your money'}
+  S.items.filter(i=>/sshn/i.test(i.name||'')&&/power|rent/i.test(i.name||'')&&!isIn(i)).forEach(i=>{i.byOther='SSHN'});
+  const sr=S.items.find(i=>isIn(i)&&/shantinagar/i.test(i.name||''));if(sr){sr.hold=true;sr.note='Stopped Dec 2026 — now goes to the Baleno EMI'}
+  const tpl=S.items.find(i=>isIn(i)&&/alla/i.test(i.name||''));
+  [['Dean',30000,''],['Other candidate payments',10000,'Varies 10–15K a month (lower end used)']].forEach(([n,a,no])=>{if(!S.items.some(i=>i.name===n)){const it={...(tpl||{sec:'income',freq:'monthly',day:30}),id:uid(),name:n,amt:a,note:no||'Comes every month, date not fixed'};delete it.ok;S.items.push(it)}});
+  const cur=ymOf(today());S.items.filter(i=>tOf(i)==='loan'&&!i.inBill&&/^hdfc (home loan|top-up)/i.test(i.name||'')&&+i.roi&&!i.hike26).forEach(i=>{const c=loanCalc(i,cur),cl=loanLeft(i,cur)||0;const r=(+i.roi+0.5)/1200,E=+i.amt;if(!c.pv||!E||c.pv*r>=E)return;const n=Math.ceil(-Math.log(1-c.pv*r/E)/Math.log(1+r));i.left=+i.left+(n-cl);i.roi=Math.round((+i.roi+0.5)*100)/100;i.hike26=true;i.note=(i.note?i.note+' · ':'')+'Rate +0.5% (RBI repo hike, Dec 2026) · EMI same, tenure +'+(n-cl)+'m'});
+  logA('App','Baleno marked paid by SSHN; Shantinagar rents stopped; Dean + candidate income added; HDFC home/top-up rate +0.5%','');S.fixes.f29=true;return true}
 function runFixes28(){S.fixes=S.fixes||{};if(S.fixes.f28)return false;
   ['4936','2152'].forEach(l=>{const c=S.cards.find(c=>c.last4===l);if(c){c.pool='Axis';c.limit=632000}});
   const u=S.cards.find(c=>c.last4==='3277');S.bankAvail=S.bankAvail||{};if(u)S.bankAvail['card:'+u.id]={avail:115773,asOf:'2026-12-09',src:'bank app'};
@@ -832,7 +840,7 @@ function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(!/\s/.test(d)&&/^[a-z]{1,4}$/.test(d))return true;
   return false}
 const cleanMerchant=m=>String(m||'').replace(/^(upi|pos|ecom|php\*?|rel\*)\s*/i,'').replace(/\s{2,}/g,' ').trim();
-let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27,runFixes28].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
+let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27,runFixes28,runFixes29].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){saveLocal();if(DB){clearTimeout(syncT);setSync('busy','Syncing');syncT=setTimeout(push,700)}}
 
@@ -856,7 +864,7 @@ async function push(){
 function applyRemote(m){
   const rest=JSON.parse(m.v2main),spends=[];
   Object.keys(m).filter(k=>k.startsWith('v2sp-')).forEach(k=>spends.push(...JSON.parse(m[k])));
-  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27(),fx28=runFixes28();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27||fx28){logA('App','One-time data corrections applied');save()}else saveLocal();
+  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27(),fx28=runFixes28(),fx29=runFixes29();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27||fx28||fx29){logA('App','One-time data corrections applied');save()}else saveLocal();
   if(!$('#lock').classList.contains('hide')){if(pinStage==='enter'){pinBuf='';pinUI()}}else render();
 }
 /* ---------- Firebase (Google sign-in + Firestore) ---------- */
@@ -995,7 +1003,7 @@ function fold(k,head,sub,body,color,def,acts){const o=isOpen(k,def);
 /* ---------- shared helpers ---------- */
 function spendsIn(ym){return S.spends.filter(s=>ymOf(s.date)===ym).sort((a,b)=>b.date.localeCompare(a.date))}
 function totals(ym){
-  const all=entries(ym),inc=all.filter(x=>isIn(x.it)),out=all.filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer);
+  const all=entries(ym),inc=all.filter(x=>isIn(x.it)&&!x.it.hold),out=all.filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther));
   const sp=spendsIn(ym),cash=sp.filter(s=>!String(s.mode).startsWith('card:')).reduce((a,s)=>a+ +s.amount,0);
   return{inGot:inc.filter(x=>x.paid).reduce((a,x)=>a+x.amt,0),inExp:inc.reduce((a,x)=>a+x.amt,0),
     paid:out.filter(x=>x.paid).reduce((a,x)=>a+x.amt,0)+cash,
@@ -1003,7 +1011,7 @@ function totals(ym){
     early:ym===ymOf(today())?earlierOverdue().reduce((a,x)=>a+amtE(x),0):0,earlyN:ym===ymOf(today())?earlierOverdue().length:0,
     noBill:out.filter(x=>!x.paid&&!amtE(x)).length};
 }
-function earlierOverdue(){const cur=ymOf(today()),r=[];for(let k=12;k>=1;k--){const ym=addM(cur,-k);if(ym<START)continue;entries(ym).forEach(x=>{if(!isIn(x.it)&&!x.it.xfer&&x.st==='over')r.push(x)})}return r}
+function earlierOverdue(){const cur=ymOf(today()),r=[];for(let k=12;k>=1;k--){const ym=addM(cur,-k);if(ym<START)continue;entries(ym).forEach(x=>{if(!isIn(x.it)&&!(x.it.xfer||x.it.byOther)&&x.st==='over')r.push(x)})}return r}
 function alertsNow(){return alertsNow0().filter(x=>!x.paid)}
 function alertsNow0(){
   const cur=ymOf(today()),r=earlierOverdue();
@@ -1011,7 +1019,7 @@ function alertsNow0(){
   entries(addM(cur,1)).forEach(x=>{if(!isIn(x.it)&&x.st==='soon')r.push(x)});
   return r;
 }
-function amtE(x){if(x.it.xfer)return 0;if(x.paid||x.amt)return x.amt||0;if(tOf(x.it)==='card'||x.it.cardId)return 0;return lastAmt(x.it,x.ym)}
+function amtE(x){if(x.it.xfer||x.it.byOther)return 0;if(x.paid||x.amt)return x.amt||0;if(tOf(x.it)==='card'||x.it.cardId)return 0;return lastAmt(x.it,x.ym)}
 function lastAmt(it,ym){for(let k=1;k<=6;k++){const r=S.rec[it.id+'|'+addM(ym,-k)];if(r&&+r.amt)return +r.amt}return 0}
 function lastMode(it){return it.lastMode||it.mode||''}
 function pools(){const P={};S.cards.forEach(c=>{if(c.pool){(P[c.pool]=P[c.pool]||{name:c.pool,cards:[],limit:0}).cards.push(c);P[c.pool].limit=Math.max(P[c.pool].limit,+c.limit||0)}});return Object.values(P)}
@@ -1063,7 +1071,7 @@ function okReview(kind,id){const o=kind==='card'?card(id):S.items.find(i=>i.id==
 /* ---------- row (big, clean) ---------- */
 function tagH(it){const t=tagOf(it);return `<span class="tg t-${t.replace(/\s/g,'')}">${t}</span>`}
 function tagOf(it){
-  if(it.inBill)return 'CARD EMI';if(it.xfer)return 'TRANSFER';const t=tOf(it),n=String(it.name||'');
+  if(it.byOther)return 'PAID BY '+String(it.byOther).toUpperCase();if(it.inBill)return 'CARD EMI';if(it.xfer)return 'TRANSFER';const t=tOf(it),n=String(it.name||'');
   if(t==='card')return 'CARD';if(t==='loan')return 'LOAN';if(t==='in')return 'INCOME';
   if(it.sec==='edu')return 'EDU';
   if(it.sec==='ins'||/\b(lic|insurance|life|policy|max ?life)\b/i.test(n))return 'INS';
@@ -1309,7 +1317,7 @@ function addedNote(){const cur=ymOf(today()),v=monthTot(cur);S.mt=S.mt||{};const
   if(!m){S.mt[cur]={v,d:today()};setTimeout(save,0);return''}
   if(v<m.v){m.v=v;m.d=today();setTimeout(save,0);return''}
   return v>m.v?`+ ${rs(v-m.v)} added since ${dLabel(m.d)} (new card statements / amounts)`:''}
-function monthParts(){const cur=ymOf(today()),seen={};const due=[...earlierOverdue(),...entries(cur)].filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer&&!x.paid&&!seen[x.key]&&(seen[x.key]=1));return{due,cur}}
+function monthParts(){const cur=ymOf(today()),seen={};const due=[...earlierOverdue(),...entries(cur)].filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther)&&!x.paid&&!seen[x.key]&&(seen[x.key]=1));return{due,cur}}
 function salaryCheck(){
   const cur=ymOf(today());if(YM!==cur)return'';
   const {due}=monthParts(),T=totals(cur),sum=due.reduce((a,x)=>a+amtE(x),0),unk=due.filter(x=>!amtE(x)).length;
@@ -1342,7 +1350,7 @@ function salaryBreak(){const{due,cur}=monthParts();
 function cashForm(){openModal(`<h2>Money in bank</h2><div class="sub">Total you have right now across accounts. After this, the app adds money that comes in and takes off bills paid from the bank (not card payments). Compared with what is still to pay this month.</div>
   <div class="f"><label>Amount (₹)</label><input type="number" inputmode="decimal" id="cb" value="${S.cash?S.cash.amt:''}"></div>
   <div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="setCash()">Save</button></div>`)}
-function todayLine(){const t=today(),E=entries(ymOf(t)).concat(entries(addM(ymOf(t),1))).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer&&!x.paid&&amtE(x)>0).sort((a,b)=>a.date.localeCompare(b.date));
+function todayLine(){const t=today(),E=entries(ymOf(t)).concat(entries(addM(ymOf(t),1))).filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther)&&!x.paid&&amtE(x)>0).sort((a,b)=>a.date.localeCompare(b.date));
   const now=E.filter(x=>x.date<=t),nx=E.find(x=>x.date>t),sum=now.reduce((a,x)=>a+amtE(x),0);
   return `<div class="tdy"><span>${now.length?`<b>Due now: ${rs(sum)}</b> (${now.length} item${now.length>1?'s':''} · today + overdue)`:'<b>Nothing to pay today</b>'}</span>${nx?`<span>Next: ${dLabel(nx.date)} · ${esc(nx.it.name)} ${rs(amtE(nx))}</span>`:''}</div>`}
 function vPay(){
@@ -1375,7 +1383,7 @@ function vPay(){
     const early=!inc&&YM===cur?earlierOverdue().filter(x=>matchChip(x.it)):[];
     const g=f=>es.filter(f);
     const nxt=YM===cur?entries(addM(cur,1)).filter(x=>matchChip(x.it)&&!x.it.hold&&!x.paid&&x.n>=0&&x.n<=13):[];
-    const over=g(x=>!x.paid&&x.st!=='hold'&&x.n<0),wk=g(x=>!x.paid&&x.st!=='hold'&&x.n>=0&&x.n<=6),nw=[...g(x=>!x.paid&&x.st!=='hold'&&x.n>=7&&x.n<=13),...nxt],later=g(x=>!x.paid&&x.st!=='hold'&&x.n>13),paid=g(x=>x.paid&&!x.it.xfer),hold=g(x=>x.st==='hold');
+    const over=g(x=>!x.paid&&x.st!=='hold'&&x.n<0),wk=g(x=>!x.paid&&x.st!=='hold'&&x.n>=0&&x.n<=6),nw=[...g(x=>!x.paid&&x.st!=='hold'&&x.n>=7&&x.n<=13),...nxt],later=g(x=>!x.paid&&x.st!=='hold'&&x.n>13),paid=g(x=>x.paid&&!(x.it.xfer||x.it.byOther)),hold=g(x=>x.st==='hold');
     const grp=(t,cls,a)=>a.length?`<div class="gh ${cls}">${t}<span>${rs(a.reduce((s,x)=>s+amtE(x),0))}</span></div>${a.map(row).join('')}`:'';
     const pend=[...early,...es.filter(x=>!x.paid&&x.st!=='hold')],pendAmt=pend.reduce((s,x)=>s+amtE(x),0);
     body=`<section class="list">
@@ -1409,7 +1417,7 @@ function chart(){
 function toPay(i,ym){if(+i.principalLeft)return plNow(i,ym);const l=loanLeft(i,ym);if(l!=null&&+i.amt)return l*(+i.amt);return i.inBill?(+i.loanAmt||0):0}
 function shortRs(v){return rs(Math.round(v||0))}
 function shortC(v){v=Math.round(v||0);return v>=99995e2?'₹'+(v/1e7).toFixed(2)+'Cr':v>=99500?'₹'+(v/1e5).toFixed(1)+'L':v>=1e3?'₹'+(v/1e3).toFixed(0)+'K':'₹'+v}
-function activeLoans(){return S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&(i.inBill||occurs(i,YM)))}
+function activeLoans(){return S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&!i.byOther&&(i.inBill||occurs(i,YM)))}
 function prepayOrder(){
   const ls=activeLoans();
   const withR=ls.filter(i=>+i.roi).sort((a,b)=>(b.roi-a.roi)||(toPay(a,YM)-toPay(b,YM))),noR=ls.filter(i=>!+i.roi);
@@ -1444,7 +1452,7 @@ function loanInsights(){
 }
 function masterSnap(){
   const ym=ymOf(today()),t=totals(ym),now=new Date();
-  const out=entries(ym).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer),sum=f=>out.filter(f).reduce((a,x)=>a+amtE(x),0),left=f=>out.filter(x=>f(x)&&!x.paid).reduce((a,x)=>a+amtE(x),0);
+  const out=entries(ym).filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther)),sum=f=>out.filter(f).reduce((a,x)=>a+amtE(x),0),left=f=>out.filter(x=>f(x)&&!x.paid).reduce((a,x)=>a+amtE(x),0);
   const cardOut=S.cards.reduce((a,c)=>a+Math.max(0,cardOwed(c)-emiBlocked(c)),0);
   const sw=S.spends.filter(x=>ymOf(x.date)===ym&&/^card:/.test(x.mode||'')),tsw=sw.reduce((a,x)=>a+ +x.amount,0);
   const cemi=S.items.filter(i=>i.inBill&&i.emiCard&&!i.hold&&(+i.amt)&&(!i.inBillFrom||ym>=i.inBillFrom)&&(loanLeft(i,ym)||0)>0),cemiT=cemi.reduce((a,i)=>a+ +i.amt,0);
@@ -1478,7 +1486,7 @@ function monthsBox(){const cur=ymOf(today()),L=[];for(let k=0;k<12;k++){const ym
   return fold('sMonths','📅 Monthly totals',`Total to pay each month · ${mName(cur)} ${rs(L[0].tot)}`,`<div style="overflow-x:auto"><table class="cyc" style="width:100%"><thead><tr><th>Month</th><th>Total to pay</th><th>Paid</th><th>Unpaid</th><th>vs last month</th></tr></thead><tbody>${rows}</tbody></table></div><div class="hint">Each month 1st–end. The current month grows as card statements arrive.</div>`,'#0f766e',false)}
 function thisMonth(){
   const ym=YM,t=totals(ym),now=new Date(),secs={};S.secs.forEach(x=>secs[x.k]=x);
-  const out=entries(ym).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer),G={};
+  const out=entries(ym).filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther)),G={};
   out.forEach(x=>{const k=secs[x.it.sec]?x.it.sec:'_o';const g=G[k]=G[k]||{k,n:secs[k]?secs[k].ic+' '+secs[k].t:'📦 Other',c:secs[k]?secs[k].c:'#94a3b8',plan:0,paid:0,left:0,nb:0};const v=amtE(x);g.plan+=v;if(x.paid)g.paid+=v;else{g.left+=v;if(!v)g.nb++}});
   const cash=spendsIn(ym).filter(s=>!String(s.mode).startsWith('card:')).reduce((a,s)=>a+ +s.amount,0);if(cash)G._c={n:'🧾 Expenses (cash / UPI)',c:'#64748b',plan:cash,paid:cash,left:0,nb:0};
   const segs=Object.values(G).filter(g=>g.plan>0||g.nb).sort((a,b)=>b.plan-a.plan),tot=segs.reduce((a,g)=>a+g.plan,0);
@@ -1513,7 +1521,7 @@ function cardInsights(){
 }
 function sumMonth(){
   const ym=YM,t=totals(ym),secs={};S.secs.forEach(x=>secs[x.k]=x);
-  const out=entries(ym).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer),G={};
+  const out=entries(ym).filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther)),G={};
   out.forEach(x=>{const k=secs[x.it.sec]?x.it.sec:'_o';const g=G[k]=G[k]||{k,n:secs[k]?secs[k].t:'Other',plan:0,paid:0,nb:0};const v=amtE(x);g.plan+=v;if(x.paid)g.paid+=v;else if(!v)g.nb++});
   const cash=spendsIn(ym).filter(s=>!String(s.mode).startsWith('card:')).reduce((a,s)=>a+ +s.amount,0);if(cash)G._c={k:'exp',n:'Cash / UPI expenses',plan:cash,paid:cash,nb:0};
   const L=Object.values(G).filter(g=>g.plan>0||g.nb).sort((a,b)=>b.plan-a.plan),tot=t.paid+t.due;
@@ -1522,7 +1530,7 @@ function sumMonth(){
     <tr><td><b>Total to pay</b><small>paid ${rs(t.paid)} · left ${rs(t.due)}</small></td><td class="n"><b>${rs(tot)}</b></td></tr></tbody></table>`;
   return fold('sMonth','This month',`Total to pay ${rs(tot)}`,body,'',true);
 }
-function emiPath(){const L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&+i.amt),cur=ymOf(today());
+function emiPath(){const L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&!i.byOther&&+i.amt),cur=ymOf(today());
   const emiIn=(i,ym)=>{if(i.inBill){if(i.inBillFrom&&ym<i.inBillFrom)return 0;return (loanLeft(i,ym)||0)>0?+i.amt:0}return occurs(i,ym)&&(loanLeft(i,ym)==null||loanLeft(i,ym)>0)?+i.amt:0};
   const tot=ym=>L.reduce((a,i)=>a+emiIn(i,ym),0),out=[];let prev=tot(cur);out.push({ym:cur,t:prev,ended:[]});
   for(let k=1;k<=48;k++){const ym=addM(cur,k),t=tot(ym);if(Math.round(t)!==Math.round(prev)){const pm=addM(ym,-1);out.push({ym,t,ended:L.filter(i=>emiIn(i,pm)&&!emiIn(i,ym)).map(i=>i.name),started:L.filter(i=>!emiIn(i,pm)&&emiIn(i,ym)).map(i=>i.name)})}prev=t}
@@ -1559,7 +1567,7 @@ function loanCalc(i,ym){const from=i.inBillFrom&&i.inBillFrom>ym?i.inBillFrom:ym
   const pv=n<=0?0:r?e*(1-Math.pow(1+r,-n))/r:(+i.principalLeft?plNow(i,from):e*n);return{n,e,pv,pay:e*n,int:Math.max(e*n-pv,0)}}
 function emiInM(i,ym){if(i.inBill){if(i.inBillFrom&&ym<i.inBillFrom)return 0;return (loanLeft(i,ym)||0)>0?+i.amt:0}return occurs(i,ym)&&(loanLeft(i,ym)==null||loanLeft(i,ym)>0)?+i.amt:0}
 function sumSnapshot(){
-  const cur=ymOf(today()),L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&+i.amt),D=L.filter(i=>!i.noDebt);
+  const cur=ymOf(today()),L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&!i.byOther&&+i.amt),D=L.filter(i=>!i.noDebt);
   const grp=i=>i.inBill?(/loan on card/i.test(i.name)?'Loans on card':'Card EMIs'):/insurance/i.test(i.name)?'Loan insurances':/car|kia/i.test(i.name)?'Car loan':/cred|poonawalla/i.test(i.name)?'CRED + Poonawalla':/hdfc/i.test(i.name)?'HDFC home + top-ups + Jumbo':'Other loans';
   const G={};let pv=0,int=0;D.forEach(i=>{const c=loanCalc(i,cur);if(c.n<=0)return;const g=G[grp(i)]=G[grp(i)]||{n:0,pv:0};g.n++;g.pv+=c.pv;pv+=c.pv;int+=c.int});
   const order=['HDFC home + top-ups + Jumbo','Car loan','CRED + Poonawalla','Loan insurances','Loans on card','Card EMIs','Other loans'];
@@ -1614,7 +1622,7 @@ function askAnswer(q){
   const above=askNum(s,/(?:above|over|more than|greater than|>)\s*₹?\s*([\d,.]+)\s*(k\b|thousand|lakh|lac|l\b)?/),below=askNum(s,/(?:below|under|less than|<)\s*₹?\s*([\d,.]+)\s*(k\b|thousand|lakh|lac|l\b)?/);
   // loans / EMIs
   if(/\b(loans?|emis?)\b/.test(s)&&!/\bspent\b/.test(s)){
-    const L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&+i.amt&&(loanCalc(i,cur).n>0||loanCalc(i,addM(cur,1)).n>0));
+    const L=S.items.filter(i=>tOf(i)==='loan'&&!i.hold&&!i.byOther&&+i.amt&&(loanCalc(i,cur).n>0||loanCalc(i,addM(cur,1)).n>0));
     const words=s.split(' ').filter(w=>w.length>2&&!/^(loan|loans|emi|emis|all|when|end|ends|does|the|how|much|many|left|what|is|my|on|card|close|total|all|this|month)$/.test(w));
     const sc=i=>words.filter(w=>String(i.name).toLowerCase().includes(w)).length,best=Math.max(0,...L.map(sc));let hit=best?L.filter(i=>sc(i)===best):[];
     if(cards.length&&best<2){const ch=L.filter(i=>cards.some(c=>i.emiCard===c.id||String(i.mode)==='card:'+c.id));if(ch.length)hit=ch}
@@ -1625,7 +1633,7 @@ function askAnswer(q){
       html:hit.slice(0,12).map(i=>{const c=loanCalc(i,cur),e=loanEnd(i);return `<div class="aitem"><div class="an">${esc(i.name)}</div><div class="am">EMI ${rs(i.amt)} · ${c.n} left${e?' · ends '+mName(e):''}${c.pv?' · principal ≈ '+rs(c.pv):''}${i.roi?' · '+i.roi+'%':''}</div></div>`}).join('')+(hit.length>1?askRow('Total EMI',rs(tot)):'')}}
   // dues
   if(/\b(due|next|pay|bill|bills|pending|to pay)\b/.test(s)&&!/\bspent\b/.test(s)&&!cat){
-    let E=entries(cur).concat(entries(addM(cur,1))).filter(x=>!isIn(x.it)&&!x.it.hold&&!x.it.xfer&&x.st!=='paid');
+    let E=entries(cur).concat(entries(addM(cur,1))).filter(x=>!isIn(x.it)&&!x.it.hold&&!(x.it.xfer||x.it.byOther)&&x.st!=='paid');
     if(cards.length)E=E.filter(x=>cards.some(c=>x.it.cardId===c.id));
     if(P)E=E.filter(x=>x.date>=P.from&&x.date<=P.to);
     const list=E.slice(0,10),tot=E.reduce((a,x)=>a+amtE(x),0);
@@ -1807,7 +1815,7 @@ function vManage(){
    <button onclick="resetSeed()">↺ Reset<small>Back to sheet data</small></button>
    ${typeof signOut==='function'?'<button onclick="signOut()">🚪 Sign out<small>Clears this device</small></button>':''}
   </div><input type="file" id="imp" accept=".json" class="hide" onchange="importJSON(this.files[0])">
-  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 11 Dec 2026 (2)</div>`,'#0f9488',false)}`}`;
+  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 12 Dec 2026</div>`,'#0f9488',false)}`}`;
 }
 
 /* ---------- install as app ---------- */
