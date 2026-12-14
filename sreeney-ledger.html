@@ -781,6 +781,21 @@ function runFixes20(){
 function runFixes21(){S.fixes=S.fixes||{};if(S.fixes.f21)return false;
   S.items.forEach(i=>{if(/· SmartEMI (24m|12m)$/.test(i.name||'')&&i.inBillFrom==='2026-12'&&!i.conv)i.conv=/Paytm/.test(i.name)?'2026-11-06':'2026-11-07';if(/· EMI 1\.5L \(18m\)$/.test(i.name||'')&&!i.conv)i.conv='2026-11-07'});
   S.fixes.f21=true;return true}
+function runFixes30(){S.fixes=S.fixes||{};if(S.fixes.f30)return false;
+  const ln=t=>t.toLowerCase(),fnd=n=>S.items.find(i=>tOf(i)==='loan'&&ln(i.name||'')===ln(n));
+  const decPaid=(i,d)=>{const k=i.id+'|2026-12',r=S.rec[k]||{};if(!r.paid)S.rec[k]={...r,amt:r.amt||+i.amt,paid:true,date:d,mode:r.mode||'Auto-debit (confirmed by bank)'}};
+  const stripHike=i=>{if(i.hike26){delete i.hike26;i.note=String(i.note||'').replace(/( · )?Rate \+0\.5% \(RBI repo hike, Dec 2026\) · EMI same, tenure \+-?\d+m/,'')}};
+  [['HDFC Home Loan',8,120,17,'3712'],['HDFC Top-up 15L (1)',8.35,60,33,'4416'],['HDFC Top-up 15L (2)',8.5,180,53,'4008'],['HDFC Top-up 26L (3)',8.5,180,83,'7067'],
+   ['Home loan insurance',8.5,60,30,'4529'],['Top-up (1) insurance',8.35,60,33,'0337'],['Top-up (2) insurance',8.5,60,42,'3741']].forEach(([n,r,T,rem,ac])=>{const i=fnd(n);if(!i)return;
+    stripHike(i);i.roi=r;i.tenure=T;i.left=rem+1+Math.max(0,mdiff(i.asOf||START,'2026-12'));i.pending=i.left*(+i.amt||0);i.acNo=ac;decPaid(i,'2026-12-05');
+    i.note=(i.note?i.note+' · ':'')+'Checked with HDFC app 14 Dec 2026'});
+  const k=S.items.find(i=>tOf(i)==='loan'&&/kia/i.test(i.name||''));
+  if(k){k.amt=21783;k.roi=15.5;k.loanAmt=905200;k.principalLeft=810047;k.plAsOf='2026-12-03';k.plLeft=51;k.tenure=60;k.left=52+Math.max(0,mdiff(k.asOf||START,'2026-12'));k.pending=k.left*k.amt;k.acNo='0297';decPaid(k,'2026-12-03');
+    k.note=String(k.note||'').replace(/Sep sheet showed ₹21,783/,'').replace(/^ · | · $/g,'');k.note=(k.note?k.note+' · ':'')+'Used-car loan · details from lender 14 Dec 2026'}
+  const j=S.items.find(i=>tOf(i)==='loan'&&/jumbo/i.test(i.name||''));
+  if(j){j.amt=16638;j.roi=11.88;j.loanAmt=750000;j.principalLeft=501791;j.plAsOf='2026-12-14';j.plLeft=36;j.tenure=60;j.left=36+Math.max(0,mdiff(j.asOf||START,'2026-12'));j.pending=j.left*j.amt;j.acNo='3317';j.sanction=j.sanction||'2024-12-09';
+    j.note=(j.note?j.note+' · ':'')+'Booked 9 Dec 2024 · details from HDFC 14 Dec 2026'}
+  logA('App','KIA, Jumbo and HDFC home/top-up loans corrected from bank details; loan a/c last 4 added','');S.fixes.f30=true;return true}
 function runFixes29(){S.fixes=S.fixes||{};if(S.fixes.f29)return false;
   const bl=S.items.find(i=>/baleno|tata capital/i.test(i.name||'')&&tOf(i)==='loan');if(bl){bl.byOther='SSHN';bl.note=(bl.note?bl.note+' · ':'')+'Paid by SSHN sales / Shantinagar rents — not from your money'}
   S.items.filter(i=>/sshn/i.test(i.name||'')&&/power|rent/i.test(i.name||'')&&!isIn(i)).forEach(i=>{i.byOther='SSHN'});
@@ -841,7 +856,7 @@ function isNameless(d){d=String(d||'').trim();if(!d)return true;
   if(!/\s/.test(d)&&/^[a-z]{1,4}$/.test(d))return true;
   return false}
 const cleanMerchant=m=>String(m||'').replace(/^(upi|pos|ecom|php\*?|rel\*)\s*/i,'').replace(/\s{2,}/g,' ').trim();
-let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27,runFixes28,runFixes29].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
+let S=load();normPin();if([runFixes,runFixes2,runFixes3,runFixes4,runFixes5,runFixes6,runFixes7,runFixes8,runFixes9,runFixes10,runFixes11,runFixes12,runFixes13,runFixes14,runFixes15,runFixes16,runFixes17,runFixes18,runFixes19,runFixes20,runFixes21,runFixes22,runFixes23,runFixes24,runFixes25,runFixes26,runFixes27,runFixes28,runFixes29,runFixes30].map(f=>f()).some(Boolean))logA('App','One-time data corrections applied');
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){saveLocal();if(DB){clearTimeout(syncT);setSync('busy','Syncing');syncT=setTimeout(push,700)}}
 
@@ -865,7 +880,7 @@ async function push(){
 function applyRemote(m){
   const rest=JSON.parse(m.v2main),spends=[];
   Object.keys(m).filter(k=>k.startsWith('v2sp-')).forEach(k=>spends.push(...JSON.parse(m[k])));
-  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27(),fx28=runFixes28(),fx29=runFixes29();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27||fx28||fx29){logA('App','One-time data corrections applied');save()}else saveLocal();
+  S=Object.assign(blank(),rest,{spends,notified:S.notified||{}});normPin();const fx1=runFixes(),fx2=runFixes2(),fx3=runFixes3(),fx4=runFixes4(),fx5=runFixes5(),fx6=runFixes6(),fx7=runFixes7(),fx8=runFixes8(),fx9=runFixes9(),fx10=runFixes10(),fx11=runFixes11(),fx12=runFixes12(),fx13=runFixes13(),fx14=runFixes14(),fx15=runFixes15(),fx16=runFixes16(),fx17=runFixes17(),fx18=runFixes18(),fx19=runFixes19(),fx20=runFixes20(),fx21=runFixes21(),fx22=runFixes22(),fx23=runFixes23(),fx24=runFixes24(),fx25=runFixes25(),fx26=runFixes26(),fx27=runFixes27(),fx28=runFixes28(),fx29=runFixes29(),fx30=runFixes30();if(fx1||fx2||fx3||fx4||fx5||fx6||fx7||fx8||fx9||fx10||fx11||fx12||fx13||fx14||fx15||fx16||fx17||fx18||fx19||fx20||fx21||fx22||fx23||fx24||fx25||fx26||fx27||fx28||fx29||fx30){logA('App','One-time data corrections applied');save()}else saveLocal();
   if(!$('#lock').classList.contains('hide')){if(pinStage==='enter'){pinBuf='';pinUI()}}else render();
 }
 /* ---------- Firebase (Google sign-in + Firestore) ---------- */
@@ -1028,7 +1043,7 @@ function bankUse(p){const b=(S.bankAvail||{})[p.key||p.name];if(!b||!b.asOf||(Da
 function usageUnits(ym){const U=pools().map(p=>{const bu=bankUse(p);return {name:p.name+' pool ('+p.cards.length+' cards)',limit:p.limit,used:bu!=null?bu:p.cards.reduce((a,c)=>a+cardUse(c,ym),0),cards:p.cards,bank:bu!=null?S.bankAvail[p.name].asOf:null}});
   S.cards.filter(c=>!c.pool).forEach(c=>{const k='card:'+c.id,bu=bankUse({key:k,cards:[c],limit:+c.limit||0});U.push({name:c.name+(c.last4?' ••'+c.last4:''),limit:+c.limit||0,used:bu!=null?bu:cardUse(c,ym),cards:[c],bank:bu!=null?S.bankAvail[k].asOf:null})});return U.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}))}
 function lastStmt(c){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),d=Math.min(+c.stmt||1,28);let ym=ymOf(t);if(+t.slice(8)<d)ym=addM(ym,-1);return ym+'-'+String(d).padStart(2,'0')}
-function plNow(it,ym){const p=+it.principalLeft;if(!p)return 0;if(!(+it.left))return p;const n=loanLeft(it,ym);if(n==null)return p;return Math.max(0,Math.round(p*Math.min(n,+it.left)/+it.left))}
+function plNow(it,ym){const p=+it.principalLeft;if(!p)return 0;if(!(+it.left))return p;const n=loanLeft(it,ym);if(n==null)return p;const b=+it.plLeft||+it.left;return Math.max(0,Math.round(p*Math.min(n,b)/b))}
 function emiOut(it){const ym=ymOf(today());if(it.hold||it.noBlock)return 0;if(it.blockMode==='emiLeft'&&+it.amt&&+it.left){const n=loanLeft(it,ym);return Math.round((n||0)*it.amt)}if(+it.principalLeft)return plNow(it,ym);
   if(+it.amt&&+it.left){const n=loanLeft(it,ym);if(n==null||n<=0)return 0;const r=(+it.roi||0)/1200;return Math.round(r?it.amt*(1-Math.pow(1+r,-n))/r:it.amt*n)}
   return +it.loanAmt||0}
@@ -1543,16 +1558,16 @@ function sumLoans(){
   const emi=own.reduce((a,i)=>a+ +i.amt,0),cemiM=cemi.filter(i=>(!i.inBillFrom||YM>=i.inBillFrom)&&(loanLeft(i,YM)||0)>0).reduce((a,i)=>a+(+i.amt||0),0),total=ls.reduce((a,i)=>a+toPay(i,YM),0),d=debtFree();
   const {withR,noR}=prepayOrder(),order0=[...withR,...noR],insL=order0.filter(i=>!i.inBill&&/insurance/i.test(i.name)),order=insL.length>1?order0.filter(i=>!insL.includes(i)||i===insL[0]).map(i=>i===insL[0]?{_ins:insL,name:'Loan insurances ('+insL.length+')',roi:Math.max(...insL.map(x=>+x.roi||0)),amt:insL.reduce((a,x)=>a+(+x.amt||0),0)}:i):order0,mxL=Math.max(1,...ls.map(i=>loanLeft(i,YM)||0)),all=isOpen('prepayAll',false),byRate=isOpen('sortRate',false);
   for(let k=order.length-1;k>=0;k--){const x=order[k];if(!x._ins&&loanLeft(x,YM)===0)order.splice(k,1)}
-  if(!byRate)order.sort((a,b)=>{const la=a._ins?Math.max(...a._ins.map(x=>loanLeft(x,YM)||0)):loanLeft(a,YM),lb=b._ins?Math.max(...b._ins.map(x=>loanLeft(x,YM)||0)):loanLeft(b,YM);return (la==null?1e9:la)-(lb==null?1e9:lb)});
+  if(!byRate)order.sort((a,b)=>{const la=a._ins?Math.max(...a._ins.map(x=>loanLeft(x,YM)||0)):loanLeft(a,YM),lb=b._ins?Math.max(...b._ins.map(x=>loanLeft(x,YM)||0)):loanLeft(b,YM);const tp=x=>x._ins?x._ins.reduce((s2,y)=>s2+toPay(y,YM),0):toPay(x,YM);return ((la==null?1e9:la)-(lb==null?1e9:lb))||(tp(a)-tp(b))});
   const roiH=r=>r?`<span class="${+r>=15?'roih':''}">${r}%</span> · `:'';
-  const pr=(i,n)=>{if(i._ins){const L=i._ins,l=Math.max(...L.map(x=>loanLeft(x,YM)||0)),tp=L.reduce((a,x)=>a+toPay(x,YM),0);return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="goTo('manage')"><b>${esc(i.name)}</b><small>${roiH(i.roi)}${rs(tp)} to pay · up to ${l}m left</small><span class="bar" style="display:block;margin:4px 0 0"><i style="width:${Math.max(l/mxL*100,2)}%"></i></span></button><div class="ra"><b>${rs(i.amt)}</b></div></div>`}const l=loanLeft(i,YM),T=tenureOf(i,l),pd=T!=null?T-l:null;return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="editItem('${i.id}')"><b>${tagH(i)}${esc(i.name)}</b><small>${roiH(i.roi)}${rs(toPay(i,YM))} to pay</small>${l!=null?`<span class="bar pbar" style="display:block;margin:4px 0 2px"><i style="width:${T?Math.max(pd/T*100,pd>0?2:0):0}%"></i></span><small>${T!=null?`<span style="font-weight:700;color:var(--text)">${pd} of ${T} EMIs paid</span> · ${l} left`:`${l} left`}${loanEnd(i)?' · ends '+mName(loanEnd(i)):''}</small>`:''}</button><div class="ra"><b>${+i.amt?rs(i.amt):'—'}</b></div></div>`};
+  const pr=(i,n)=>{if(i._ins){const L=i._ins,l=Math.max(...L.map(x=>loanLeft(x,YM)||0)),tp=L.reduce((a,x)=>a+toPay(x,YM),0);return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="goTo('manage')"><b>${esc(i.name)}</b><small>${roiH(i.roi)}${rs(tp)} to pay · up to ${l}m left</small><span class="bar" style="display:block;margin:4px 0 0"><i style="width:${Math.max(l/mxL*100,2)}%"></i></span></button><div class="ra"><b>${rs(i.amt)}</b></div></div>`}const l=loanLeft(i,YM),T=tenureOf(i,l),pd=T!=null?T-l:null;return `<div class="row"><span class="cic" style="font-weight:800;font-size:15px">${n}</span><button class="rb" onclick="editItem('${i.id}')"><b>${tagH(i)}${esc(i.name)}</b><small>${roiH(i.roi)}${rs(toPay(i,YM))} to pay${i.acNo?' · a/c ••'+esc(String(i.acNo).slice(-4)):''}</small>${l!=null?`<span class="bar pbar" style="display:block;margin:4px 0 2px"><i style="width:${T?Math.max(pd/T*100,pd>0?2:0):0}%"></i></span><small>${T!=null?`<span style="font-weight:700;color:var(--text)">${pd} of ${T} EMIs paid</span> · ${l} left`:`${l} left`}${loanEnd(i)?' · ends '+mName(loanEnd(i)):''}</small>`:''}</button><div class="ra"><b>${+i.amt?rs(i.amt):'—'}</b></div></div>`};
   const intM=Math.round(ls.filter(i=>!i.noDebt&&emiInM(i,YM)>0&&+i.roi).reduce((a,i)=>a+loanCalc(i,YM).pv*(+i.roi/1200),0));
   const body=`<button class="kr" style="border-top:0"><span>EMIs this month<small>bank ${rs(emi)} + card ${rs(cemiM)}</small></span><b>${rs(emi+cemiM)}</b></button>
    <button class="kr"><span>Interest inside this month's EMIs<small>the part that is pure cost · approx</small></span><b>${rs(intM)}</b></button>
    ${d?`<button class="kr"><span>Debt-free<small>last EMI · ${esc(d.last[0].name)}</small></span><b>${mName(d.last[1])} · ${(d.m/12).toFixed(1)} yrs</b></button>`:''}
    ${(()=>{const P=emiPath();if(P.length<2)return'';const all2=isOpen('emiPath',false),rows=P.slice(1,all2?P.length:6);
      return `<div class="gh">EMIs going down · no new loans assumed</div><table class="tb"><tbody>${rows.map(r=>`<tr><td>From ${mName(r.ym)}<small>${r.ended.length?esc(r.ended.join(', '))+' end'+(r.ended.length>1?'':'s'):''}${r.started&&r.started.length?(r.ended.length?' · ':'')+r.started.length+' new EMI'+(r.started.length>1?'s':'')+' start':''}</small></td><td class="n"><b>${rs(r.t)}</b><small>${r.t<P[0].t?'−'+rs(P[0].t-r.t):'+'+rs(r.t-P[0].t)} vs this month</small></td></tr>`).join('')}</tbody></table>${P.length>6?`<button class="more" onclick="togF('emiPath',false)">${all2?'Show less':'Show all '+(P.length-1)}</button>`:''}`})()}
-   <div class="gh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>All loans · ${byRate?'highest interest first (close first if you have surplus)':'fewest EMIs left first'}</span><span class="srt"><button class="${byRate?'':'on'}" onclick="if(isOpen('sortRate',false))togF('sortRate',false)">Months left</button><button class="${byRate?'on':''}" onclick="if(!isOpen('sortRate',false))togF('sortRate',false)">Highest rate</button></span></div>
+   <div class="gh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>All loans · ${byRate?'highest interest first (close first if you have surplus)':'closes first'}</span><span class="srt"><button class="${byRate?'':'on'}" onclick="if(isOpen('sortRate',false))togF('sortRate',false)">Months left</button><button class="${byRate?'on':''}" onclick="if(!isOpen('sortRate',false))togF('sortRate',false)">Highest rate</button></span></div>
    ${order.slice(0,all?order.length:5).map((i,k)=>pr(i,byRate&&!+i.roi?'?':k+1)).join('')}
    ${order.length>5?`<button class="more" onclick="togF('prepayAll',false)">${all?'Show less':'Show all '+order.length}</button>`:''}`;
   return fold('sLoans','Loans',`${rs(total)} owed · EMIs ${rs(emi+cemiM)}/month`,body,'',false);
@@ -1820,7 +1835,7 @@ function vManage(){
    <button onclick="resetSeed()">↺ Reset<small>Back to sheet data</small></button>
    ${typeof signOut==='function'?'<button onclick="signOut()">🚪 Sign out<small>Clears this device</small></button>':''}
   </div><input type="file" id="imp" accept=".json" class="hide" onchange="importJSON(this.files[0])">
-  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 14 Dec 2026</div>`,'#0f9488',false)}`}`;
+  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 14 Dec 2026 (2)</div>`,'#0f9488',false)}`}`;
 }
 
 /* ---------- install as app ---------- */
@@ -1936,6 +1951,7 @@ function editItem(id,secK){
    ${T==='loan'?`<div class="f2"><div class="f"><label>Months left (from start)</label><input type="number" id="el" value="${it.left||''}"></div><div class="f"><label>Interest %</label><input type="number" step="0.01" id="er" value="${it.roi||''}"></div></div>
      <div class="f2"><div class="f"><label>Loan amount (₹)</label><input type="number" id="et" value="${it.loanAmt||''}"></div><div class="f"><label>Principal left (₹)</label><input type="number" step="0.01" id="epl" value="${it.principalLeft||''}"></div></div>
      <div class="f2"><div class="f"><label>Amount paid so far (₹)</label><input type="number" step="0.01" id="epa" value="${it.paidAmt||''}"></div><div class="f"><label>Principal paid (₹)</label><input type="number" step="0.01" id="epp" value="${it.principalPaid||''}"></div></div>
+     <div class="f2"><div class="f"><label>Total tenure (months)</label><input type="number" id="etn" value="${it.tenure||''}"></div><div class="f"><label>Loan a/c no.</label><input id="eac" value="${esc(it.acNo||'')}" placeholder="saved in your sync only"></div></div>
      <div class="f2"><div class="f"><label>Sanction date</label><input type="date" id="esd" value="${it.sanction||''}"></div><div class="f"><label>Closing date</label><input type="date" id="ecd" value="${it.closing||''}"></div></div>`:''}
    ${T==='loan'?`<div class="f"><label>Card EMI on</label><select id="ece"><option value="">Not a card EMI (separate loan)</option>${S.cards.map(c=>`<option value="${c.id}" ${it.emiCard===c.id?'selected':''}>${esc(modeName('card:'+c.id))}</option>`).join('')}</select><small style="color:var(--muted);font-size:12px">Card EMIs are paid inside that card's bill — not listed again in To pay, and they block the card's limit.</small></div>`:''}
    ${it.sec==='ins'?`<div class="f2"><div class="f"><label>Policy number</label><input id="epn" value="${esc(it.policyNo)}"></div><div class="f"><label>Sum assured / cover (₹)</label><input type="number" id="esa" value="${it.sumAssured||''}"></div></div>`:''}
@@ -1965,8 +1981,8 @@ function saveItem(id){
   if(it.freq==='months'&&!it.months.length)return toast('Pick at least one month');
   if(it.freq==='once'){if(!it.date)return toast('Pick the date');it.start=ymOf(it.date);it.day=+it.date.slice(8)}
   if(T==='loan'){it.left=+val('el')||0;it.asOf=it.start;it.roi=+val('er')||0;it.loanAmt=+val('et')||0;it.pending=it.left*it.amt;
-    const pl=val('epl');if(pl!==''&&+pl!==+old.principalLeft){it.principalLeft=+pl;it.plAsOf=today()}else if(pl===''){delete it.principalLeft}
-    it.paidAmt=+val('epa')||0;it.principalPaid=+val('epp')||0;it.sanction=val('esd');it.closing=val('ecd');
+    const pl=val('epl');if(pl!==''&&+pl!==+old.principalLeft){it.principalLeft=+pl;it.plAsOf=today();it.plLeft=loanLeft(it,ymOf(today()))||undefined}else if(pl===''){delete it.principalLeft}
+    it.paidAmt=+val('epa')||0;{const tn=+val('etn')||0;if(tn)it.tenure=tn;else delete it.tenure;const ac=val('eac');if(ac)it.acNo=ac;else delete it.acNo}it.principalPaid=+val('epp')||0;it.sanction=val('esd');it.closing=val('ecd');
     const ce=val('ece');if(ce){it.inBill=true;it.emiCard=ce;it.mode='card:'+ce}else if(document.getElementById('ece')){delete it.inBill;delete it.emiCard}}
   if(sk==='ins'){it.policyNo=val('epn');it.sumAssured=+val('esa')||0}
   if(T==='out'){it.ref=val('ex');it.place=val('ep')}
