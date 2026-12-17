@@ -285,7 +285,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 .roih{color:#dc2626;font-weight:700}.pbar{background:#e2e8f0}.pbar i{background:#1e3a8a}.srt{display:inline-flex;border:1px solid var(--border);border-radius:20px;overflow:hidden;flex:none}.srt button{border:0;background:var(--panel);color:var(--muted);font-size:11.5px;padding:3px 9px;cursor:pointer}.srt button.on{background:#1e3a8a;color:#fff}
 .spe{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}.spe:last-of-type{border-bottom:0}.spe .spi{border:0;flex:1}.spx{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer;white-space:nowrap}.spx.dup{color:#1e3a8a;border-color:#1e3a8a;font-weight:600}.dupt{font-style:normal;font-size:11px;font-weight:600;color:#1e3a8a;background:var(--acsoft);border-radius:6px;padding:1px 6px;margin-left:4px}.spadd{width:100%;margin-top:8px}
 .spcr{display:block;width:100%;border:0;background:none;text-align:left;padding:7px 0;color:var(--text);cursor:pointer}.spcr .t{display:flex;justify-content:space-between;font-size:14px}.spcr small{color:var(--muted);margin-left:6px}.spcr .bar{display:block;height:6px;background:var(--border);border-radius:4px;margin-top:5px}.spcr .bar i{display:block;height:6px;background:#1e3a8a;border-radius:4px}.spcr.on .t{font-weight:700}
-@media(max-width:759px){.btabs{grid-template-columns:repeat(4,1fr)!important}}
+@media(max-width:759px){.btabs{grid-template-columns:repeat(5,1fr)!important}}
 /* ===== clean redesign (Nov 2026): one colour, plain cards ===== */
 :root{--accent:#1e3a8a;--accent2:#1e3a8a;--acsoft:rgba(30,58,138,.07);--bg:#f4f5f8;--shadow:0 1px 2px rgba(15,23,42,.05)}
 .ribbon{background:#1e3a8a;box-shadow:none;border-radius:16px}
@@ -352,6 +352,11 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
   .tag{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.bud{width:100%;border-collapse:collapse;font-size:13px}.bud th{font-size:11px;color:var(--muted);font-weight:600;text-align:right;padding:4px 2px;border-bottom:1px solid var(--border)}.bud th:first-child{text-align:left}
+.bud td{padding:9px 2px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bud td:first-child{text-align:left;white-space:normal}
+.bud tr.bs{cursor:pointer}.bud tr.bs td:first-child{font-weight:600}.bud tr.bl td{font-size:12px;color:var(--muted);padding:6px 2px;background:#f8fafc}.bud tr.bl td:first-child{padding-left:16px}
+.bud tr.bl{cursor:pointer}.bud .lft{color:var(--accent);font-weight:700}.bud tr.bt td{font-weight:700;border:0;padding-top:10px}.bud .ar{display:inline-block;width:14px;color:var(--muted)}
+.b3{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:6px}.b3 small{display:block;font-size:11px;color:var(--muted)}.b3 b{font-size:17px;font-variant-numeric:tabular-nums}.b3 .neg{color:#dc2626}
 </style>
 </head>
 <body>
@@ -386,6 +391,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
   </header>
   <nav class="tabs" id="tabs">
     <button data-v="pay" class="on">✅ To pay</button>
+    <button data-v="budget">📋 Budget</button>
     <button data-v="summary">📊 Summary</button>
     <button data-v="spends">💳 Spends</button>
     <button data-v="manage">⚙️ Manage</button>
@@ -394,6 +400,7 @@ em.bd{color:var(--red);font-style:normal}.report em.bd{color:#b42335}.report .rg
 </div>
 <nav class="btabs" id="btabs">
   <button data-v="pay" class="on"><span>✅</span>To pay</button>
+  <button data-v="budget"><span>📋</span>Budget</button>
   <button data-v="summary"><span>📊</span>Summary</button>
   <button data-v="spends"><span>💳</span>Spends</button>
   <button data-v="manage"><span>⚙️</span>Manage</button>
@@ -1006,7 +1013,7 @@ function render(){
   try{localStorage.setItem('sl.folds',JSON.stringify(openSec))}catch(e){}
   $('#mLabel').textContent=mName(YM);
   const keep=document.activeElement&&document.activeElement.id;
-  $('#app').innerHTML=(YM!==ymOf(today())?`<button class="backnow" onclick="YM=ymOf(today());SPDAY=today();render()"><span>Viewing ${mName(YM)}</span><b>↩ Back to today</b></button>`:'')+({pay:vPay,summary:vSummary,spends:vSpends,manage:vManage}[view]||vPay)();
+  $('#app').innerHTML=(YM!==ymOf(today())?`<button class="backnow" onclick="YM=ymOf(today());SPDAY=today();render()"><span>Viewing ${mName(YM)}</span><b>↩ Back to today</b></button>`:'')+({pay:vPay,budget:vBudget,summary:vSummary,spends:vSpends,manage:vManage}[view]||vPay)();
   if(keep==='q'||keep==='mq'){const e=document.getElementById(keep);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
   updateBell();
 }
@@ -1761,6 +1768,33 @@ function cardView(i){
    <div class="spc"><div class="spdh"><span style="font-size:14px">Card EMIs: ${E.length}</span><b>${rs(E.reduce((s2,it)=>s2+(+it.amt||0),0))} / month</b></div>${et!==E.reduce((s2,it)=>s2+(+it.amt||0),0)?`<div class="hint" style="margin-top:4px">In ${mName(YM)} bill: ${rs(et)} (some start later)</div>`:''}${E.map(it=>`<div class="spi"><span><b>${esc(it.name)}</b><small>${loanCalc(it,YM).n} left${it.inBillFrom&&it.inBillFrom>YM?' · starts '+mName(it.inBillFrom):''}</small></span><b>${rs(it.amt)}</b></div>`).join('')||'<div class="hint">No EMIs on this card.</div>'}</div>
    <div class="acts"><button class="btn" onclick="closeModal()">Close</button><button class="btn" onclick="closeModal();goTo('manage',null,'mcards')">Edit card</button></div>`)}
 
+
+/* ---------- Budget (sheet view) ---------- */
+function budData(ym){
+  const all=entries(ym).filter(x=>!x.it.hold&&!(x.it.xfer||x.it.byOther));
+  const secs=[...S.secs].sort((a,b)=>(a.type==='in'?0:1)-(b.type==='in'?0:1));
+  const out=[];
+  secs.forEach(sc=>{const xs=all.filter(x=>x.it.sec===sc.k);if(!xs.length)return;
+    const lines=xs.map(x=>{const b=amtE(x),a=x.paid?(x.amt||0):0;return{x,b,a,d:Math.max(b-a,0)}});
+    out.push({k:sc.k,t:sc.t,inc:sc.type==='in',lines,b:lines.reduce((s,l)=>s+l.b,0),a:lines.reduce((s,l)=>s+l.a,0)})});
+  const cash=spendsIn(ym).filter(z=>!String(z.mode).startsWith('card:')).reduce((a,z)=>a+ +z.amount,0);
+  if(cash)out.push({k:'_cash',t:'Other spends (not on card)',inc:false,lines:[],b:cash,a:cash});
+  out.forEach(g=>g.d=Math.max(g.b-g.a,0));return out}
+function vBudget(){
+  const g=budData(YM),inc=g.filter(x=>x.inc),exp=g.filter(x=>!x.inc);
+  const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+  const ib=sum(inc,'b'),ia=sum(inc,'a'),eb=sum(exp,'b'),ea=sum(exp,'a'),net=ib-eb;
+  const n=v=>rs(v).replace('₹','');
+  const sec=x=>{const o=isOpen('bud_'+x.k,false);
+    let h=`<tr class="bs" onclick="togF('bud_${x.k}',false)"><td><span class="ar">${x.lines.length?(o?'▾':'▸'):''}</span>${esc(x.t)}</td><td>${n(x.b)}</td><td>${n(x.a)}</td><td class="${x.d?'lft':''}">${n(x.d)}</td></tr>`;
+    if(o)x.lines.forEach(l=>{const it=l.x.it,day=it.freq==='once'?dLabel(l.x.date):ord(String(l.x.date).slice(8));
+      h+=`<tr class="bl" onclick="openItem('${it.id}','${l.x.ym}')"><td>${esc(it.name)} <span style="opacity:.7">(${day})</span></td><td>${n(l.b)}</td><td>${n(l.a)}</td><td class="${l.d?'lft':''}">${n(l.d)}</td></tr>`});
+    return h};
+  const head='<tr><th>Section</th><th>Budget</th><th>Actual</th><th>Diff</th></tr>';
+  return `<section class="card2"><div class="b3"><div><small>Income</small><b>${n(ib)}</b></div><div><small>Expenses</small><b>${n(eb)}</b></div><div><small>NET</small><b class="${net<0?'neg':''}">${net<0?'-':''}${n(Math.abs(net))}</b></div></div></section>
+  <section class="card2"><table class="bud">${head}${inc.map(sec).join('')}${exp.map(sec).join('')}
+  <tr class="bt"><td>Total expenses</td><td>${n(eb)}</td><td>${n(ea)}</td><td>${n(Math.max(eb-ea,0))}</td></tr></table>
+  <p class="muted" style="font-size:11px;text-align:center;margin:8px 0 0">Budget = planned · Actual = paid / received · Diff = still left · tap a section to open it</p></section>`}
 function vSummary(){return askBox()+sumMonth()+sumLoans()+sumCards()+sumHistory()+sumSnapshot()}
 function shareReport(){
   const a=monthNums(YM),pm=addM(YM,-1),b=pm>=START?monthNums(pm):null,t=totals(YM);
@@ -1835,7 +1869,7 @@ function vManage(){
    <button onclick="resetSeed()">↺ Reset<small>Back to sheet data</small></button>
    ${typeof signOut==='function'?'<button onclick="signOut()">🚪 Sign out<small>Clears this device</small></button>':''}
   </div><input type="file" id="imp" accept=".json" class="hide" onchange="importJSON(this.files[0])">
-  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 14 Dec 2026 (2)</div>`,'#0f9488',false)}`}`;
+  <div class="hint">${SYNC_NOTE}</div><div class="hint" style="text-align:center;margin-top:8px">Version: build 18 Dec 2026</div>`,'#0f9488',false)}`}`;
 }
 
 /* ---------- install as app ---------- */
